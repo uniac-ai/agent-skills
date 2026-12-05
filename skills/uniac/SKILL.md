@@ -295,7 +295,10 @@ name under it, such as `shop.example.com`, and prints the domain
    the name. At an apex that is an `ANAME`, which an `ALIAS` or a flattened
    `CNAME` replaces, or, where the provider offers none of them, the `A`
    records the row lists after `or instead`. The record at the name matters
-   only when a route serves the name itself.
+   only when a route serves the name itself. They are plain DNS records: a
+   proxied record (Cloudflare's orange cloud, its default for a new `CNAME`)
+   answers the provider's own addresses, so neither the delegation nor the
+   hostname reaches Uniac's edge; at Cloudflare, each is set to DNS only.
 2. **Uniac checks the delegation every five minutes.** The domain turns
    `active` once its `_acme-challenge` record has delegated to it for 10
    minutes; `uniac domain list` shows the phase. `verifying` with `the
