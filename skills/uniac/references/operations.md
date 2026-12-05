@@ -34,7 +34,7 @@ skill describes release 0.3.41.
 | `uniac domain search <label> [--all]` | Lists the label under every sold top-level domain, one line per name: `unconfirmed`, `taken` or `not known`, the first-year and renewal prices; 50 names, those under `com`, `net`, `org`, `dev`, `app`, `io`, `co` and `xyz` first where sold, then name order, or with `--all` every name in name order; then the counts. Answered from the registries' zones. Changes nothing. | Credentials |
 | `uniac domain check <name>` | Checks the name at the registrar now: `available` with its one-year price and today's renewal price, or `unavailable` with `taken`, `premium` or `trademark_claim`. Changes nothing. | Credentials |
 | `uniac domain tlds` | Lists the sold top-level domains and a standard name's prices under each. Changes nothing. | Credentials |
-| `uniac domain list` | Prints the account's domains: each phase with its price, expiry or failure, its registration date, whether Uniac's edge serves it, the next step, and an added domain's records to publish while it is `verifying`. Changes nothing. | Credentials |
+| `uniac domain list` | Prints the account's domains: each phase with its price, expiry or failure, its registration date, whether Uniac's edge serves it, the next step, and an added domain's records to publish. Changes nothing. | Credentials |
 | `uniac domain retry <name>` | Starts a new purchase of a domain whose purchase failed; it waits for a person's approval again. | Credentials |
 | `uniac domain auto-renew <name> on\|off` | Turns an active domain's yearly renewal on or off; off, it expires at the end of its registration, and a renewal already charged completes. | Credentials |
 | `uniac domain delete <name> [--silent]` | Deletes an added domain in any phase, or a bought one that is `unavailable`, `declined`, `payment_failed` or `expired`, with its DNS records. | Credentials |
@@ -312,10 +312,12 @@ The `routes` step runs before any image work:
   off, so it expires then`, a failure with its reason; for an added domain
   `verifying: publish the records below at your DNS provider`, `verifying:
   the name's DNS delegates to another account, which holds it; …`,
-  `verifying: Uniac's edge is listing the records to publish`, or `active`),
-  `publish` a record to publish while an added domain is `verifying`
-  (`<type> <name> <value>`, with `, or instead …` for the `A` records that
-  may replace an apex's `ANAME`), `registered` its registration date, `renewal` a renewal under
+  `verifying: Uniac's edge is listing the records to publish`, or `active:
+  keep the records below published at your DNS provider`), `publish` a
+  record of an added domain to publish (`<type> <name> <value>`, with
+  `, or instead …` for the `A` records that may replace an apex's `ANAME`;
+  a route hostname two labels or more below the domain adds its own
+  `_acme-challenge` record once a route holds it), `registered` its registration date, `renewal` a renewal under
   way, `serving` whether Uniac's edge serves the held domain (`serving at the
   edge` or `being set up at the edge`), `next` the person's step (approve from the bell; run
   `uniac domain retry <name>`, after fixing the card for a failed payment;

@@ -174,7 +174,9 @@ Details: [Networking and endpoints](https://docs.uniac.ai/resources/service.md#n
   to its own label in Uniac's challenge zone, `CNAME *.<name>` to the edge
   name, and at the name a `CNAME`, or at an apex an `ANAME` (an `ALIAS` or a
   flattened `CNAME` does the same) with an `A` record per edge address as
-  its alternative. The edge reads the delegation every five minutes; the
+  its alternative. A route hostname two labels or more below the name adds
+  its own `CNAME _acme-challenge.<hostname>` while a route holds it. The
+  edge reads the delegation every five minutes; the
   domain whose label has been delegated for 10 minutes holds the name, and
   each other account's claim reads `verifying` with `delegated_elsewhere`.
   While no label is delegated, the holder stays. At most 10 per account and

@@ -305,6 +305,11 @@ name under it, such as `shop.example.com`, and prints the domain
 3. **A route's hostnames on it** read `ready` once the edge serves them and
    they resolve only to the edge's IPv4 addresses. A leftover `A` or `AAAA`
    record pointing elsewhere keeps a hostname `pending`.
+4. **A route hostname two labels or more below the name**, such as
+   `a.b.example.com`, gets its own `_acme-challenge` record among the
+   `publish` rows once the route holds it: hand that one to the user as
+   well. `uniac domain list` keeps listing the records while the domain is
+   `active`.
 
 - Whoever runs a name's DNS holds it. Another account can claim the same
   name; the claim whose record the DNS delegates to holds it, and a name
@@ -398,8 +403,8 @@ waiting for the decision; and a `next` row naming `uniac domain buy` and
 `uniac route list` prints the same blocks. `uniac domain list`,
 `domain buy` and `domain add` print `domain` blocks: `state` with the price,
 expiry or failure, or an added domain's `verifying` or `active`;
-`registered`; `serving`; `next` with the step for the person; and, while an
-added domain is `verifying`, a `publish` row per record. `domain check`
+`registered`; `serving`; `next` with the step for the person; and, for an
+added domain, a `publish` row per record. `domain check`
 prints an `offer` block and `domain records` `record` blocks.
 `uniac logs` prints
 `[<instance>] <line>` on stdout, the instance named by the start of its key. Exit codes: 2 usage, 3 auth, 4 not
