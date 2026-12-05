@@ -142,7 +142,8 @@ Details: [Networking and endpoints](https://docs.uniac.ai/resources/service.md#n
 
 ## Domains and routes
 
-- A domain belongs to the account. Uniac buys it for one year from its
+- A domain belongs to the account, bought through Uniac or run by the
+  account's own DNS provider. Uniac buys a name for one year from its
   registrar and registers it with Uniac as the registrant and WHOIS privacy
   on. Sold: `.com`, `.net`, `.org`, `.dev`, `.app`.
 - A purchase: the price is read (the registrar's one-year price plus the
@@ -166,19 +167,36 @@ Details: [Networking and endpoints](https://docs.uniac.ai/resources/service.md#n
   30 days before expiry, a failed charge tried again daily until expiry, and
   the registration extended a year once paid. With auto-renew off nothing is
   charged and the domain expires; a renewal already charged completes.
-  Turning auto-renew off is how a domain is let go.
+  Turning auto-renew off is how a bought domain is let go.
+- A name the account's own DNS runs (source `external`), at or under a
+  registrable domain, is `verifying` until its DNS delegates to it, then
+  `active`. It lists the records to publish: `CNAME _acme-challenge.<name>`
+  to its own label in Uniac's challenge zone, `CNAME *.<name>` to the edge
+  name, and at the name a `CNAME`, or at an apex an `ANAME` (an `ALIAS` or a
+  flattened `CNAME` does the same) with an `A` record per edge address as
+  its alternative. The edge reads the delegation every five minutes; the
+  domain whose label has been delegated for 10 minutes holds the name, and
+  each other account's claim reads `verifying` with `delegated_elsewhere`.
+  While no label is delegated, the holder stays. At most 10 per account and
+  8 claims per name; a name that is, or is under, a domain bought through
+  Uniac is refused. Deleting one ends the claim at once, in any phase.
+- A hostname is held by the active domain with the most specific name
+  covering it, of any account: `example.com` and `shop.example.com` can be
+  two accounts'.
 - A route belongs to a project: a DNS-label name, a held `domain`, 1–10
   `hostnames`, each the domain or a name under it (no wildcards), a `service`
   and its listen `port`. An account's routes name at most 25 hostnames.
-- A route holds a hostname when the account holds the domain (`active`) and
-  no earlier route holds it: one route per hostname across the platform, the
+- A route holds a hostname when its account holds the domain that holds the
+  hostname (`active`) and no earlier route holds it: one route per hostname across the platform, the
   earliest created, the next taking over when it lets go. Holding is decided
   after each route change and each change to the account's domains.
 - A held hostname is `ready` once the edge confirms it serves the name with
-  its certificate: set up, and reaching the service at `https://<hostname>`
-  once the project has it (404 until then). It's `pending` before that, and
-  whenever the edge stops confirming it. `refused` is `domain_not_held` or
-  `in_use`. A route's state says nothing about whether the application
+  its certificate, and, on an external domain, the name resolves only to the
+  edge's IPv4 addresses: set up, and reaching the service at
+  `https://<hostname>` once the project has it (404 until then). It's
+  `pending` before that, and whenever the edge stops confirming it.
+  `refused` is `domain_not_held`, `in_use` or `under_another_domain` (a
+  more specific domain another account holds covers it). A route's state says nothing about whether the application
   answers on the port.
 - A route is independent of `public_ports`, may name a service not yet
   deployed (shown as no service), and stays until deleted. An update keeps
