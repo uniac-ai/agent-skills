@@ -104,7 +104,7 @@ Commands, destination selection, output and exit codes:
 | One file or a workspace? | One `uniac.yaml` for one application. A `workspace` with `includes` when packages in subdirectories each own a `uniac.yaml`; they deploy to one project, and each package's references stay within it. |
 | How does a service get its own domain? | A `route` to it under a domain the account has: one it holds, one the user agreed to buy, or one the user's DNS provider runs: [Domains and routes](#domains-and-routes). |
 | Buy or add? | `uniac domain add` for a name the user already owns and whose DNS they run elsewhere; `uniac domain buy` for a new name. |
-| Which name to buy? | The user's pick from `uniac domain search <label>`, confirmed with `uniac domain check <name>` before `uniac domain buy`. |
+| Which name to buy? | The user's pick from `uniac domain search <label>`, bought with `uniac domain buy <name>`. |
 | Email, or proving the domain to a service? | DNS records on a bought domain: [DNS records on a domain](#dns-records-on-a-domain). On a domain the user's DNS runs, at their DNS provider. |
 
 ## Behaviors to plan for
@@ -228,26 +228,27 @@ by itself, without another deploy.
 A purchase is a real charge to the user's card, renewed every year, for a
 name that then stays with the account. So the user chooses it:
 
-- **Finding a name.** `uniac domain search <label>` lists the label under
-  every top-level domain Uniac sells, one line per name with its phase and
-  its first-year and renewal prices: `unconfirmed` (absent from its
-  registry's zone, refreshed twice a day, so probably free), `taken`, or
-  `not known` (no zone data). It prints 50: those under `com`, `net`, `org`,
-  `dev`, `app`, `io`, `co` and `xyz` first, where sold, then the rest in name
-  order; `--all` prints every name in name order, the form to grep. Show
-  the user the candidates with both prices, and let them pick.
+- **Finding a name.** `uniac domain search <label>` asks the registrar now
+  which names the label can be bought under, 50 top-level domains Uniac
+  sells at a time: `com`, `net`, `org`, `dev`, `app`, `io`, `co` and `xyz`
+  first where sold, then the rest in name order. It prints one line per
+  name with its first-year and renewal prices, and leaves out a name that is
+  taken, premium or under a trademark claim. While more top-level domains
+  remain, its last line is the command for the next batch, `uniac domain
+  search <label> --page <token>`; run it when the user wants more. Show the
+  user the candidates with both prices, and let them pick.
   The sold set is whatever `uniac domain tlds` lists today; it changes with
   the registrar's, so read it rather than assume one.
-- **Confirm the pick before buying it.** `uniac domain check <name>` asks
-  the registrar now: `available` with the name's own one-year price and
-  today's renewal price, or `unavailable` with `taken`, `premium` (Uniac does
-  not sell premium names) or `trademark_claim` (a trademark is registered
-  for the name, and Uniac does not register a name under a trademark
-  notice). Only `check` turns `unconfirmed` into `available`. Reads spend
-  registrar lookups: a check one or two, a search at most one per 500 top-level
-  domains sold, and an account has 100 an hour; past them the command exits
-  8 naming `account_registrar_lookups`. So check the names the user is
-  choosing between, not a whole search.
+- **A name the user already has in mind.** `uniac domain check <name>`
+  asks the registrar now: `available` with the name's own one-year price
+  and today's renewal price, or `unavailable` with `taken`, `premium` (Uniac
+  does not sell premium names) or `trademark_claim` (a trademark is
+  registered for the name, and Uniac does not register a name under a
+  trademark notice). Reads spend registrar lookups: a check or a search
+  batch one, and one more for each buyable name under a top-level domain in
+  a trademark claims period; an account has 100 an hour, and past them the
+  command exits 8 naming `account_registrar_lookups`. So read the batches
+  the user asks for, not every one.
 - **Before `uniac domain buy` or `uniac domain retry`, ask the user.**
   Confirm the exact name, and that buying it is a yearly charge: the
   one-year price `check` printed, the registrar's plus the card fee, which
