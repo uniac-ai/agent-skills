@@ -15,8 +15,8 @@ The application description, compressed. Complete contracts:
 | `runtime` | No | `yaml`, the only value. |
 
 Every resource needs `type`; unknown fields are rejected at every level.
-Five types exist: `service`, `singleton` (both are definitions),
-`deployment` (instantiation), `domain` and `route`.
+Four types exist: `service`, `singleton` (both are definitions),
+`deployment` (instantiation) and `route`.
 
 ## Definitions: `type: service` and `type: singleton`
 
@@ -51,12 +51,12 @@ own hostname, references and volume names; the service under the old name
 and its volume stay in the project until `uniac service delete` and
 `uniac volume delete` delete them.
 
-## Domains and routes: `type: domain` and `type: route`
+## Routes: `type: route`
+
+A route names a domain the account has, bought with `uniac domain buy` or
+added with `uniac domain add`; the account's domains come from the CLI.
 
 ```yaml
-shop:
-  type: domain
-  name: example.com
 storefront:
   type: route
   domain: example.com
@@ -65,25 +65,19 @@ storefront:
   port: 8080
 ```
 
-| `domain` field | Required | Meaning |
-|---|---|---|
-| `name` | Yes | The domain to hold: one label under a top-level domain Uniac sells, lowercase letters, digits and hyphens, such as `example.com`. `uniac domain tlds` lists the sold set, which changes daily with the registrar's. `uniac plan` checks the shape; the deploy refuses an unsold top-level domain, and a name below the registrable one, such as `www.example.com`, which a route serves instead. |
-
 | `route` field | Required | Meaning |
 |---|---|---|
-| `domain` | Yes | The domain whose hostnames the route serves; the account must hold it. |
+| `domain` | Yes | A domain the account has, whose hostnames the route serves; its hostnames are held once the account holds it. `uniac plan` and the deploy name a domain the account does not have. |
 | `hostnames` | Yes | 1–10 distinct hostnames, each `domain` or a name under it, such as `example.com` and `app.example.com`; a wildcard is refused. An account's routes name at most 25 hostnames in all. |
 | `service` | Yes | A service name of the project (a deployment declaration's name, in any package). A service not deployed yet is allowed; the route serves it once it exists. |
 | `port` | Yes | An integer, 1–65535: the service's listen port. |
 
-A domain's resource name is a local label, and several packages may declare
-the same `name`. A route's resource name is its name in the project: a DNS
-label, unique across all packages, as service names are. Neither is part of
-the generated description or its digest. A route is independent of
-`public_ports`: a service with none is reached at the route's
-hostnames. A file needs at least one deployment declaration even when it
-declares domains or routes.
-[Domains and routes](https://docs.uniac.ai/composition/yaml.md#domains-and-routes).
+A route's resource name is its name in the project: a DNS label, unique
+across all packages, as service names are. It is not part of the generated
+description or its digest. A route is independent of `public_ports`: a
+service with none is reached at the route's hostnames. A file needs at
+least one deployment declaration even when it declares routes.
+[Routes](https://docs.uniac.ai/composition/yaml.md#routes).
 
 ## References inside `env` values
 
@@ -160,8 +154,7 @@ Ownership and included manifests, each file's schema and resource names,
 counts and lengths, the `size_gb` range, mount paths, unique service names,
 build paths on disk, composed volume names, reference targets and variables,
 reference cycles, that `vcpu` and `memory_mib` are integers, and each
-domain's and route's shape and unique route names, all checked locally and
-offline; size ranges are checked at deploy, and whether a domain is sold,
-the account holds a route's domain and the route's service exists when the
-deploy applies them. A `size_gb` below
+route's shape and unique route names, all checked locally and offline; size
+ranges are checked at deploy, and whether the account holds a route's domain
+and the route's service exists when the deploy applies them. A `size_gb` below
 the existing volume's is accepted and leaves the volume at its size.
