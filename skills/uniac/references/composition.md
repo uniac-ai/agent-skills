@@ -25,8 +25,8 @@ Four types exist: `service`, `singleton` (both are definitions),
 | `image` or `build` | Exactly one | `image: <OCI reference>`, or `build: <dir>` / `build: {root, context, dockerfile, target}`. Paths are relative to the directory holding this `uniac.yaml`; `root` defaults to `.`, `dockerfile` to `Dockerfile`, `target` to the last stage. `image: ""` counts as absent; `build: null` is invalid. |
 | `env` | No | Variable name → string value. Names match `^[A-Za-z_][A-Za-z0-9_]*$`; `host` is reserved. Values may hold references (below). |
 | `start_command` | No | Replaces the image's `ENTRYPOINT` and `CMD`; split with shell-style quoting and executed directly. |
-| `vcpu` | No | An integer, 1–2: whole vCPUs per container. Omitted, the service keeps its current vCPUs; a new service gets 1. [Size](platform.md#size). |
-| `memory_mib` | No | An integer, 512–4096: memory per container in MiB. Omitted, the service keeps its current memory; a new service gets 512. [Size](platform.md#size). |
+| `vcpu` | No | An integer, 1–4: whole vCPUs per container. Omitted, the service keeps its current vCPUs; a new service gets 1. [Size](platform.md#size). |
+| `memory_mib` | No | An integer, 512–16384: memory per container in MiB. Omitted, the service keeps its current memory; a new service gets 512. [Size](platform.md#size). |
 | `volumes` | No, singleton only | A list of at most one `{name, size_gb, mount_path}` entry. `name` matches `^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$`; `size_gb` is the size in GiB, 1–4096, and a larger value on a later deploy grows the volume; `mount_path` is absolute, other than `/`, without `.` or `..` segments or repeated or trailing slashes, outside `/proc`, `/sys` and `/dev`, and other than `/etc/resolv.conf`. |
 
 The definition's name is a local label within its package.
