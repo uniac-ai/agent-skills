@@ -238,19 +238,22 @@ Details: [Environment and references](https://docs.uniac.ai/resources/service.md
 | Declaring a name no service is bound to | Binds it with its data, even at a different `mount_path`. |
 | Declaring a name another service is bound to | Rejected: a volume is bound to one service at a time. |
 | Declaring a volume being deleted | Rejected when the deploy is submitted. |
-| Declaring an existing volume with a larger `size_gb` | Grows it: the deploy makes a new version and completes without waiting, and the running container sees the space within seconds, without a restart. |
-| Declaring an existing volume with a smaller `size_gb` | Accepted; the volume keeps its size, since a volume never shrinks. |
+| Declaring an existing volume with a `size_gb` above its requested size | Grows it: the deploy makes a new version and completes without waiting, and the running container sees the space within seconds, without a restart. |
+| Declaring an existing volume with a `size_gb` at or below its requested size | Accepted, and nothing changes: the volume keeps its size, a pending growth stays pending, and the size alone makes no new version. |
 | Removing the declaration, or deleting the service | Unbinds it; the data stays in the volume, which the project lists as `available` once its storage is released. |
 | Deleting the volume (dashboard, name confirmation) | Destroys the data; the volume is gone once its storage is released. Rejected while a service is bound to it. |
 | Deleting the project | Destroys every volume, bound or not. |
 
-`size_gb` is 1–4096 GiB. A growth is pending until the storage has grown: the
-volume's requested size is above its size, and it is retried; a new version
-that declares the current size or less withdraws it, and an unchanged deploy
-leaves it pending. A volume still being created takes
-the latest declared size. Storage is charged at the volume's size, the grown
-size from the minute the volume shows it. A singleton service is bound to at
-most one volume.
+`size_gb` is 1–4096 GiB and a minimum: a deploy raises a volume's requested
+size and never lowers it, and a volume never shrinks. The requested size is
+the volume's size except while a growth is pending: until the storage has
+grown, the requested size is above the size, and the growth is retried. The
+dashboard's volume window requests a size without a deploy: **Grow** takes a
+size at or above the volume's size, and **Withdraw**, offered while a growth
+is pending, requests the volume's own size, which withdraws the growth. A
+volume still being created takes the largest size declared for it. Storage is
+charged at the volume's size, the grown size from the minute the volume shows
+it. A singleton service is bound to at most one volume.
 Whole-project `uniac status` lists volumes with size and state (`bound`,
 `available`, `provisioning`, `releasing`, `deleting`).
 

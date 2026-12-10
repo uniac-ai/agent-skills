@@ -175,15 +175,16 @@ Commands, destination selection, output and exit codes:
 - **Each replica's memory is reserved on a node.** A replica no node has
   room for stays `starting`, and the deploy stays in progress until a node
   has room.
-- **A larger `size_gb` (1–4096 GiB) grows a volume.** The deploy makes a
-  new version and completes without waiting, and the running container sees
-  the added space within seconds, without a restart. Until the storage has
-  grown, the growth is pending and retried; a new version that declares the
-  current size or less withdraws it, and an unchanged deploy leaves it
-  pending. A volume never shrinks: a deploy that declares less than its
-  size is accepted and leaves the volume at its size. Storage is
-  charged at the grown size. The same volume name binds the same data again,
-  even at a new mount path.
+- **`size_gb` (1–4096 GiB) is a volume's minimum size.** A deploy that
+  declares more than the volume's requested size (its size, unless a growth
+  is pending) makes a new version and completes without waiting, and the
+  running container sees the added space within seconds, without a restart.
+  Until the storage has grown, the growth is pending and retried. A deploy
+  that declares the requested size or less is accepted and changes nothing:
+  the volume keeps its size, a pending growth stays pending, and the size
+  alone makes no new version. A volume never shrinks; the dashboard's volume
+  window withdraws a pending growth. Storage is charged at the grown size.
+  The same volume name binds the same data again, even at a new mount path.
 - **`public_ports` states the whole exposure on every deploy:** omitted,
   `null` or `[]` removes it, including endpoints changed in the dashboard; a
   list replaces it. Each service has one `http` and one `tcp` endpoint at most.
