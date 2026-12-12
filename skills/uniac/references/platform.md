@@ -137,6 +137,9 @@ and effective counts match.
   1–65535.
 - The application chooses its listen port and the endpoint names it; an
   application that reads `PORT` gets it from a declared `env` value.
+- Outbound: connections to public addresses pass on every port except TCP
+  25, which is reset; mail goes through a provider's submission ports (465,
+  587) or its HTTPS API.
 
 Details: [Networking and endpoints](https://docs.uniac.ai/resources/service.md#networking-and-endpoints).
 
