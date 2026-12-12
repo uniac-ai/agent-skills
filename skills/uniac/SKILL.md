@@ -252,7 +252,7 @@ name that then stays with the account. So the user chooses it:
   the user asks for, not every one.
 - **Before `uniac domain buy` or `uniac domain retry`, ask the user.**
   Confirm the exact name, and that buying it is a yearly charge: the
-  one-year price `check` printed, the registrar's plus the card fee, which
+  one-year price `check` printed, the registrar's, which
   the approval shows again before the user decides, then each year the
   registrar's renewal price on the day, which is held from 60 days before
   each expiry. An account has at most 10 purchases waiting for a decision.
