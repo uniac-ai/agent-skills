@@ -145,7 +145,10 @@ Details: [Networking and endpoints](https://docs.uniac.ai/resources/service.md#n
 - A domain belongs to the account, bought through Uniac or run by the
   account's own DNS provider. Uniac buys a name for one year from its
   registrar and registers it with Uniac as the registrant and WHOIS privacy
-  on. Sold: `.com`, `.net`, `.org`, `.dev`, `.app`.
+  on. It sells a top-level domain its registrar sells for one year with
+  WHOIS privacy, no registry fields, no nameserver check and ASCII names, at
+  most $100 a year, first year and renewal. The set is read each day;
+  `uniac domain tlds` lists it with each one's prices.
 - A purchase: the price is read (the registrar's one-year price and renewal
   price), a person approves or declines it
   from the bell in the dashboard, availability is read again, the account's
@@ -206,6 +209,7 @@ Details: [Networking and endpoints](https://docs.uniac.ai/resources/service.md#n
   serving the hostnames it keeps; a delete stops serving at once.
 
 Details: [Domains](https://docs.uniac.ai/resources/domain.md#domains),
+[Top-level domains](https://docs.uniac.ai/resources/domain.md#top-level-domains),
 [Routes](https://docs.uniac.ai/resources/domain.md#routes),
 [Hostnames](https://docs.uniac.ai/resources/domain.md#hostnames).
 
