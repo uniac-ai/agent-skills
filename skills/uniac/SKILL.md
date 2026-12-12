@@ -425,6 +425,14 @@ a stopped container and truncated output. `uniac exec -it` exits the same way,
 with a `uniac exec:` line for an idle or 1-hour end, a stopped container and
 a connection that closed first.
 
+A stderr line starting `This version of the Uniac CLI (` means the platform
+has deprecated the running CLI's version. It is a warning: the command ran
+as it would have, with the same stdout and exit code. Update with
+`npm install -g @uniac/cli`, check that `uniac version` no longer prints the
+line, and run the original command again only if it failed. If the line
+remains after the update, stop and tell the user.
+[Deprecated CLI version](https://docs.uniac.ai/cli/output.md#deprecated-cli-version).
+
 ## A minimal composition
 
 ```yaml
