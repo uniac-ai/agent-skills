@@ -146,8 +146,8 @@ Details: [Networking and endpoints](https://docs.uniac.ai/resources/service.md#n
   account's own DNS provider. Uniac buys a name for one year from its
   registrar and registers it with Uniac as the registrant and WHOIS privacy
   on. Sold: `.com`, `.net`, `.org`, `.dev`, `.app`.
-- A purchase: the price is read (the registrar's one-year price plus the
-  card fee; the renewal price likewise), a person approves or declines it
+- A purchase: the price is read (the registrar's one-year price and renewal
+  price), a person approves or declines it
   from the bell in the dashboard, availability is read again, the account's
   card is charged, then the domain is registered.
 

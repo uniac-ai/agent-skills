@@ -278,7 +278,7 @@ The `routes` step runs before any image work:
 
   ```text
   domain   example.com
-    state  awaiting approval to buy it for $11.63 for one year; it renews each year at the registrar's renewal price, $11.63 today, while auto-renew is on
+    state  awaiting approval to buy it for $10.99 for one year; it renews each year at the registrar's renewal price, $10.99 today, while auto-renew is on
     next   approve or decline it from the bell in the dashboard
 
   domain     example.org
@@ -289,7 +289,7 @@ The `routes` step runs before any image work:
     publish  ANAME example.org edge.uniac.ai, or instead A example.org 203.0.113.10 and A example.org 203.0.113.11
 
   offer    example.net
-    state  available for $11.63 for one year; it renews each year at the registrar's renewal price, $11.63 today
+    state  available for $10.99 for one year; it renews each year at the registrar's renewal price, $10.99 today
     next   run `uniac domain buy example.net`; a person approves the purchase from the bell in the dashboard
 
   record    rec_7d2
