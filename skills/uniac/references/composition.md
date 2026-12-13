@@ -71,6 +71,7 @@ storefront:
 | `hostnames` | Yes | 1–10 distinct hostnames, each `domain` or a name under it, such as `example.com` and `app.example.com`; a wildcard is refused. An account's routes name at most 25 hostnames in all. |
 | `service` | Yes | A service name of the project (a deployment declaration's name, in any package). A service not deployed yet is allowed; the route serves it once it exists. |
 | `port` | Yes | An integer, 1–65535: the service's listen port. |
+| `purge_on_deploy` | No | `true` or `false`, `true` when absent: whether the edge's cache drops what it holds of the hostnames once a new version of the service replaces the old one. `false` keeps the cache across deploys; the route is still purged by `uniac route purge` and when it comes to serve another service. |
 
 A route's resource name is its name in the project: a DNS label, unique
 across all packages, as service names are. It is not part of the generated
