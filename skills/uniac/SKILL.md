@@ -355,8 +355,8 @@ with auto-renew.
   - A route stays until `uniac route delete <name>` or the project's
     deletion; removing its declaration deletes nothing.
   - `uniac route purge <name>` empties what the edge's cache holds of the
-    route's hostnames; each held hostname reads `purge pending`, then
-    `purge done` in `uniac route list`.
+    route's hostnames; each held hostname reads `purge pending` in
+    `uniac route list` until the cache holds nothing of it from before.
 - **Letting a bought domain go:** ask the user, then
   `uniac domain auto-renew <name> off`. No further renewal is charged (one
   already charged completes), and the domain stays `active` until its
@@ -408,8 +408,8 @@ then a `hostname` row each: `ready at https://…`, `set up at https://…, but
 answers 404 until service <name> exists`, `pending`, `refused` with why, or
 waiting for the decision; and a `next` row naming `uniac domain buy` and
 `uniac domain add` when the account has no domain of the route's domain);
-`uniac route list` and `uniac route purge` print the same blocks, a held
-hostname's row ending `; purge pending` or `; purge done`. `uniac domain list`,
+`uniac route list` and `uniac route purge` print the same blocks, a
+hostname's row ending `; purge pending` while a purge of it is pending. `uniac domain list`,
 `domain buy` and `domain add` print `domain` blocks: `state` with the price,
 expiry or failure, or an added domain's `verifying` or `active`;
 `registered`; `serving`; `next` with the step for the person; and, for an
