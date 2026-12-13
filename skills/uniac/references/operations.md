@@ -41,7 +41,8 @@ skill describes release 0.3.43.
 | `uniac domain records <name>` | Prints a bought domain's DNS records, each with its id, what it sets and its phase; for an added domain, says its records are at its DNS provider (exit 8). Changes nothing. | Credentials |
 | `uniac domain record-add <name> <type> <host> <value> [--priority <n>]` | Adds an `MX`, `TXT` or `CNAME` record to a bought domain; written at the registrar once the domain is active. | Credentials |
 | `uniac domain record-remove <name> <id> [--silent]` | Removes the record with that id from the bought domain. | Credentials |
-| `uniac route list [--dir <path>]` | Prints the linked project's routes: domain, service and port, and each hostname's phase. Changes nothing. | Credentials, binding |
+| `uniac route list [--dir <path>]` | Prints the linked project's routes: domain, service and port, and each hostname's phase and, for a held hostname, its purge. Changes nothing. | Credentials, binding |
+| `uniac route purge <name> [--dir <path>]` | Purges what the edge's cache holds of each hostname the route holds, and prints the route with each `purge pending`; returns at once, and `uniac route list` shows each `purge done`. | Credentials, binding |
 | `uniac route delete <name> [--dir <path>] [--silent]` | Deletes a route at once; its hostnames stop being served. | Credentials, binding |
 | `uniac approval list [--phase pending\|approved\|declined]` | Prints the account's approvals, newest first, and their decisions. Changes nothing; a person decides each at https://uniac.ai/approvals. | Credentials |
 | `uniac auth login \| status \| token \| logout` | Browser sign-in; stored sessions and expiry; the selected credential; remove stored sessions. | — |
@@ -273,8 +274,9 @@ The `routes` step runs before any image work:
   service into one `Deleted services` row, each last.
 - `deploy` then prints a `route` block per declared route;
   `domain buy|add|list|retry|auto-renew` print `domain` blocks, `domain check` an `offer` block, `domain records|record-add`
-  `record` blocks, `route list` `route` blocks, `approval list` `approval`
-  blocks, each on stdout with the error block on stderr:
+  `record` blocks, `route list` and `route purge` `route` blocks,
+  `approval list` `approval` blocks, each on stdout with the error block on
+  stderr:
 
   ```text
   domain   example.com
@@ -334,7 +336,8 @@ The `routes` step runs before any image work:
   waiting for the edge to confirm it serves it`, `refused, another route holds it`,
   `refused, the account does not hold <domain>, or it is not active`,
   `refused, it's under a more specific domain another account holds`, or
-  `waiting for the platform to decide whether this route holds it`. An
+  `waiting for the platform to decide whether this route holds it`; a held
+  hostname's row ends `; purge pending` or `; purge done`. An
   `approval` block has `action`, `subject`, `summary`, `state` (`pending
   since <time>`, `approved at`, `declined at`) and, pending, `next`.
   `domain search` prints a table, `name  first year  renews`, one line per
