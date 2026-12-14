@@ -225,7 +225,8 @@ Details: [Networking and endpoints](https://docs.uniac.ai/resources/service.md#n
   `private` (from `CDN-Cache-Control` where present), `Set-Cookie`,
   `Vary: *`, `text/event-stream`, `Content-Length` over 100 MiB. A request
   with `Authorization` or `Cookie` uses a copy only when the response has
-  `public` or `s-maxage`, or any `CDN-Cache-Control`.
+  `public` or `s-maxage`, or any `CDN-Cache-Control`. A copy also leaves
+  after a new version of the route's service has replaced the old one.
 
 Details: [Domains](https://docs.uniac.ai/resources/domain.md#domains),
 [Top-level domains](https://docs.uniac.ai/resources/domain.md#top-level-domains),
