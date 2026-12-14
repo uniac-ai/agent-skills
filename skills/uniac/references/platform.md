@@ -213,9 +213,10 @@ Details: [Networking and endpoints](https://docs.uniac.ai/resources/service.md#n
   hostname never purged reads `done`. A hostname that comes to lead to
   another service, or to none, is purged too.
 - The edge's cache stands in front of every held hostname. A `GET` or `HEAD`
-  without `Range` or `Upgrade` is answered from a copy by hostname, path with
-  query and each `Vary` header but `Accept-Encoding`; otherwise it reaches
-  the service as a `GET` (`Accept-Encoding: gzip` or none). Other requests,
+  without `Range` or `Upgrade` is answered from a copy when the cache holds
+  one, keyed by hostname, path with query and each `Vary` header but
+  `Accept-Encoding`; one it holds none for reaches the service as a `GET`
+  (`Accept-Encoding: gzip` or none). Other requests,
   and a service's public endpoints, reach the service as sent. Responses
   carry `x-cache: HIT` or `MISS`, with `Age`.
 - A copy's lifetime is `CDN-Cache-Control`'s `max-age` where present, else
