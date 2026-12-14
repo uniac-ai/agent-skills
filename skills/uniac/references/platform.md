@@ -207,11 +207,17 @@ Details: [Networking and endpoints](https://docs.uniac.ai/resources/service.md#n
 - A route is independent of `public_ports`, may name a service not yet
   deployed (shown as no service), and stays until deleted. An update keeps
   serving the hostnames it keeps; a delete stops serving at once.
+- A route's purge empties what the edge's cache holds of each hostname the
+  route holds, and answers at once. Each held hostname's purge reads
+  `pending` until the cache holds nothing of it from before, then `done`; a
+  hostname never purged reads `done`. A hostname that comes to lead to
+  another service, or to none, is purged too.
 
 Details: [Domains](https://docs.uniac.ai/resources/domain.md#domains),
 [Top-level domains](https://docs.uniac.ai/resources/domain.md#top-level-domains),
 [Routes](https://docs.uniac.ai/resources/domain.md#routes),
-[Hostnames](https://docs.uniac.ai/resources/domain.md#hostnames).
+[Hostnames](https://docs.uniac.ai/resources/domain.md#hostnames),
+[Purge](https://docs.uniac.ai/resources/domain.md#purge).
 
 ## Environment
 
