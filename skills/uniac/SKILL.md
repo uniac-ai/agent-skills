@@ -357,6 +357,10 @@ with auto-renew.
   - `uniac route purge <name>` empties what the edge's cache holds of the
     route's hostnames; each held hostname reads `purge pending` in
     `uniac route list` until the cache holds nothing of it from before.
+  - The edge's cache keeps a route's response only when its headers give a
+    lifetime (`CDN-Cache-Control`, else `Cache-Control`'s `s-maxage` or
+    `max-age`), and drops it once a new version of the route's service has
+    replaced the old one; `x-cache: HIT` or `MISS` says which answered.
 - **Letting a bought domain go:** ask the user, then
   `uniac domain auto-renew <name> off`. No further renewal is charged (one
   already charged completes), and the domain stays `active` until its
