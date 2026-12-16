@@ -21,6 +21,7 @@ contracts: [Uniac CLI](https://docs.uniac.ai/cli/overview.md),
 | `uniac logs <service>` | Prints each instance's current run, each line after `[<instance>]`. `--tail <n>`, `--since <RFC 3339>`, `--timestamps`, `--instance <key>`, `--previous`; `-f` follows until interrupted, so an agent bounds it. |
 | `uniac exec <service> -- <command>` | Runs one command in an instance. `-i` sends stdin. |
 | `uniac exec -it <service> -- sh` | Opens a terminal. It needs one on the CLI's own stdin. |
+| `uniac env <service>` | Prints the service's variables as declared. `uniac env set <service> NAME=value` and `uniac env unset <service> NAME`, each with one or more, [change them](../SKILL.md#behaviors-to-plan-for) without a build. [Details](https://docs.uniac.ai/cli/overview.md#reading-and-changing-variables) |
 | `uniac usage [--month <YYYY-MM>] [--project <name>]` | Prints what usage cost, by category and project, or by service. |
 | `uniac service delete`, `volume delete`, `project delete` | [Deleting](#deleting). |
 | `uniac domain …`, `route …`, `approval list` | [Domains](domains.md#commands). |
