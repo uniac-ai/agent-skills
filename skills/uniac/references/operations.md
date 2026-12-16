@@ -111,7 +111,7 @@ A missing row means that the fact was not read, not that it is absent.
 | 4 `not_linked` | No project bound, or it no longer matches. Link it. |
 | 5 `manifest` | `uniac.yaml` is invalid, or a build directory or Dockerfile is missing. `uniac plan` shows the same and exits 1. |
 | 6 `build` | Docker is not running, or a pull or build failed. |
-| 7 `push` | The image upload failed. With `404 Not Found`, [update the CLI](../SKILL.md#an-outdated-cli-or-file). |
+| 7 `push` | The image upload failed. With `404 Not Found`, [update the CLI](../SKILL.md#an-outdated-cli-skill-or-file). |
 | 8 `deploy_failed` | The platform refused the request, or the change failed. The message says why. |
 | 9 `unreachable` | The platform did not answer. Try again. |
 | 10 `pending` | Still in progress after five minutes, and nothing failed. Watch `uniac status`, then deploy again for the services `not attempted`. |
