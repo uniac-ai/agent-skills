@@ -34,11 +34,12 @@ The plugin's version is the commit it was installed from, so
 ## Layout
 
 ```
-skills/uniac/SKILL.md          the model, the workflow, the decisions, behaviors to plan for
+skills/uniac/SKILL.md          the model, the order of work, the decisions, public addresses, behaviors to plan for
 skills/uniac/references/
-  composition.md               uniac.yaml: fields, names, references, a complete example
-  platform.md                  services, versions, size, observed state, networking, environment, volumes, the dashboard
-  operations.md                the CLI: commands, destinations, credentials, output, exit codes
+  composition.md               uniac.yaml: a complete example, fields, names, references, workspaces
+  platform.md                  versions, instances, size, volumes, logs, commands in a container, the dashboard
+  operations.md                the CLI: commands, destinations, credentials, deleting, output, exit codes
+  domains.md                   domains, routes, DNS records, the edge's cache
 tools/validate.py              frontmatter, links and docs URLs
 .claude-plugin/                Claude Code marketplace + plugin manifest
 .codex-plugin/plugin.json      Codex plugin manifest
