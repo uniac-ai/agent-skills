@@ -66,9 +66,12 @@ Platform behavior: [platform.md](references/platform.md).
 4. **Choose the destination**: `uniac project create <name>`, then
    `uniac link <name-or-slug>`, which writes `.uniac/deploy.json`. Without a
    binding, `deploy` opens a picker and saves the choice.
-5. **Deploy** with `uniac deploy`: declared routes are applied first, then every image is built or pulled by the local
-   Docker daemon for `linux/amd64`, pushed and named by its digest, and every
-   deployment declaration submitted and compared, as written, with its
+5. **Deploy** with `uniac deploy`, which takes CLI 0.3.43 or later: run
+   `uniac version` before a session's first deploy, and update an earlier
+   one with `npm install -g @uniac/cli`. Declared routes are applied first,
+   then every image is built or pulled by the local Docker daemon for
+   `linux/amd64`, pushed and named by its digest, and every deployment
+   declaration submitted and compared, as written, with its
    service's newest version: an unchanged one changes nothing, a change of
    only `replicas` or `public_ports` is applied to that version in place, and
    any other change makes a new version, which replaces the service's
@@ -433,6 +436,16 @@ writes an error block or a `uniac exec:` line on stderr, and so do a timeout,
 a stopped container and truncated output. `uniac exec -it` exits the same way,
 with a `uniac exec:` line for an idle or 1-hour end, a stopped container and
 a connection that closed first.
+
+A stderr line starting `This version of the Uniac CLI (` means the platform
+has deprecated the running CLI's version. It is a warning: the command ran
+as it would have, with the same stdout and exit code. Update with
+`npm install -g @uniac/cli`, check that `uniac version` no longer prints the
+line, and run the original command again only if it failed. If the line
+remains after the update, stop and tell the user.
+[Deprecated CLI version](https://docs.uniac.ai/cli/output.md#deprecated-cli-version).
+On a CLI earlier than 0.3.43, `push` fails with `404 Not Found` (exit 7) and
+a report that says `retryable`: it takes the same update, not a retry.
 
 ## A minimal composition
 

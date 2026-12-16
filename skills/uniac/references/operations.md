@@ -9,8 +9,8 @@ contracts: [Uniac CLI](https://docs.uniac.ai/cli/overview.md),
 ## Install
 
 `npm install -g @uniac/cli` (Node 18+), or `npx -y @uniac/cli …` without
-installing. `uniac version` prints version, commit and build time. This
-skill describes release 0.3.45.
+installing. `uniac version` prints version, commit and build time, and
+`uniac deploy` takes 0.3.43 or later. This skill describes release 0.3.45.
 
 ## Commands
 
@@ -368,7 +368,8 @@ credential or HTTP 401) · 4 `not_linked` (no or mismatched binding, a
 `UNIAC_PROJECT_URL` naming no project, no projects to pick) · 5 `manifest` (description
 or ownership failure, missing build directory or Dockerfile) · 6 `build`
 (Docker daemon, pull or build failure) · 7 `push` (upload failure, or an
-image digest that cannot be read) · 8 `deploy_failed`
+image digest that cannot be read; on a CLI earlier than 0.3.43,
+`404 Not Found`, whose fix is `npm install -g @uniac/cli`) · 8 `deploy_failed`
 (request or task failure, HTTP 403 or another refused platform read, a
 refused delete such as a missing service or project or a volume a service is
 bound to, a refused log read or an `--instance` matching no instance or
