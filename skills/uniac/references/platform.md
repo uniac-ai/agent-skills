@@ -145,9 +145,12 @@ Details: [Networking and endpoints](https://docs.uniac.ai/resources/service.md#n
 - A domain belongs to the account, bought through Uniac or run by the
   account's own DNS provider. Uniac buys a name for one year from its
   registrar and registers it with Uniac as the registrant and WHOIS privacy
-  on. Sold: `.com`, `.net`, `.org`, `.dev`, `.app`.
-- A purchase: the price is read (the registrar's one-year price plus the
-  card fee; the renewal price likewise), a person approves or declines it
+  on. It sells a top-level domain its registrar sells for one year with
+  WHOIS privacy, no registry fields, no nameserver check and ASCII names, at
+  most $100 a year, first year and renewal. The set is read each day;
+  `uniac domain tlds` lists it with each one's prices.
+- A purchase: the price is read (the registrar's one-year price and renewal
+  price), a person approves or declines it
   from the bell in the dashboard, availability is read again, the account's
   card is charged, then the domain is registered.
 
@@ -204,10 +207,34 @@ Details: [Networking and endpoints](https://docs.uniac.ai/resources/service.md#n
 - A route is independent of `public_ports`, may name a service not yet
   deployed (shown as no service), and stays until deleted. An update keeps
   serving the hostnames it keeps; a delete stops serving at once.
+- A route's purge empties what the edge's cache holds of each hostname the
+  route holds, and answers at once. Each held hostname's purge reads
+  `pending` until the cache holds nothing of it from before, then `done`; a
+  hostname never purged reads `done`. A hostname that comes to lead to
+  another service, or to none, is purged too.
+- The edge's cache stands in front of every held hostname. A `GET` or `HEAD`
+  without `Range` or `Upgrade` is answered from a copy when the cache holds
+  one, keyed by hostname, path with query and each `Vary` header but
+  `Accept-Encoding`; one it holds none for reaches the service as a `GET`
+  (`Accept-Encoding: gzip` or none). Other requests,
+  and a service's public endpoints, reach the service as sent. Responses
+  carry `x-cache: HIT` or `MISS`, with `Age`.
+- A copy's lifetime is `CDN-Cache-Control`'s `max-age` where present, else
+  `s-maxage`, `max-age`, a future `Expires`, with `stale-while-revalidate`;
+  a response without one is not kept. Kept out: `no-store`, `no-cache` or
+  `private` (from `CDN-Cache-Control` where present), `Set-Cookie`,
+  `Vary: *`, `text/event-stream`, `Content-Length` over 100 MiB. A request
+  with `Authorization` or `Cookie` uses a copy only when the response has
+  `public` or `s-maxage`, or any `CDN-Cache-Control`. A copy also leaves
+  after a new version of the route's service has replaced the old one, unless
+  the route sets `purge_on_deploy: false`.
 
 Details: [Domains](https://docs.uniac.ai/resources/domain.md#domains),
+[Top-level domains](https://docs.uniac.ai/resources/domain.md#top-level-domains),
 [Routes](https://docs.uniac.ai/resources/domain.md#routes),
-[Hostnames](https://docs.uniac.ai/resources/domain.md#hostnames).
+[Hostnames](https://docs.uniac.ai/resources/domain.md#hostnames),
+[Caching](https://docs.uniac.ai/resources/domain.md#caching),
+[Purge](https://docs.uniac.ai/resources/domain.md#purge).
 
 ## Environment
 
