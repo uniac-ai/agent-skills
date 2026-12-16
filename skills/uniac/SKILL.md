@@ -47,7 +47,7 @@ https://docs.uniac.ai/llms.txt lists the pages.
 ## The order of work
 
 1. **Check the CLI** once a session:
-   [An outdated CLI or file](#an-outdated-cli-or-file).
+   [An outdated CLI, skill or file](#an-outdated-cli-skill-or-file).
 2. **Describe** the application in `uniac.yaml` at its root, starting from the
    example in [composition.md](references/composition.md).
 3. **Validate** with `uniac plan`. It deploys nothing and needs no account.
@@ -161,12 +161,11 @@ or their yes:
 
 `uniac usage` shows what the account's usage cost this month, by project.
 
-## An outdated CLI or file
+## An outdated CLI, skill or file
 
-The platform takes recent CLI releases, and a release reads the current form of
-`uniac.yaml`. Bringing either up to date is your work, and needs no permission.
-Tell the user first only if it takes away something they have, such as a public
-address.
+Bringing the CLI, this skill and `uniac.yaml` up to date, in that order, is your
+work, and needs no permission. Tell the user first only if it takes away
+something they have, such as a public address.
 
 - **The CLI.** `uniac deploy` takes 0.3.43 or later. Run `uniac version` before
   a session's first deploy, and update an earlier one with
@@ -178,14 +177,26 @@ address.
   [deprecated](https://docs.uniac.ai/cli/output.md#deprecated-cli-version). The
   command ran normally, so update, and repeat it only if it failed. If the
   notice stays after the update, tell the user.
+- **This skill.** Suspect your copy when the current CLI or the documentation
+  disagrees with it, as when `uniac plan` refuses a form that the skill gives.
+  Update it the way it was installed. Your agent's command on the
+  [setup page](https://docs.uniac.ai/setup.md), run again, replaces the files in
+  place. A Claude Code plugin, with its files under `plugins/cache`, takes
+  `claude plugin marketplace update uniac` and then
+  `claude plugin update uniac@uniac`. Its new files are in another directory:
+  `skills/uniac` under the `installPath` in `claude plugin list --json`. If the
+  shell has no `claude`, ask the user to type
+  `/plugin marketplace update uniac`. Then read the files again from disk, since
+  loading the skill again can repeat the old text. Until your copy agrees, the
+  documentation decides.
 - **The file.** When `uniac plan` or `uniac deploy` refuses something in
   `uniac.yaml`, nothing was deployed. Update the CLI first, since an older one
   also refuses newer fields, and a file of a newer
   [version](https://docs.uniac.ai/composition/yaml.md#file-version) stays as it
-  is. If the new one still refuses the file, rewrite what it names in the form
-  [composition.md](references/composition.md) gives, run `uniac plan`, and go
-  on. Keep the names that `uniac status` shows for services and volumes:
-  another name is another service, with an empty volume.
+  is. If the new one still refuses a form that this skill gives, update the
+  skill. Then rewrite what the CLI names in the form the skill now gives, and
+  run `uniac plan`. Keep the names that `uniac status` shows for services and
+  volumes: another name is another service, with an empty volume.
 - **A line on stderr that starts ``Add `version: 1` to``** names files that do
   not state their version. They deploy as version 1, so adding the line changes
   nothing that runs. A CLI before 0.3.46 refuses it (`field version not found`),
