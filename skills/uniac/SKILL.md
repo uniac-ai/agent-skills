@@ -66,9 +66,12 @@ Platform behavior: [platform.md](references/platform.md).
 4. **Choose the destination**: `uniac project create <name>`, then
    `uniac link <name-or-slug>`, which writes `.uniac/deploy.json`. Without a
    binding, `deploy` opens a picker and saves the choice.
-5. **Deploy** with `uniac deploy`: declared routes are applied first, then every image is built or pulled by the local
-   Docker daemon for `linux/amd64`, pushed and named by its digest, and every
-   deployment declaration submitted and compared, as written, with its
+5. **Deploy** with `uniac deploy`, which takes CLI 0.3.43 or later: run
+   `uniac version` before a session's first deploy, and update an earlier
+   one with `npm install -g @uniac/cli`. Declared routes are applied first,
+   then every image is built or pulled by the local Docker daemon for
+   `linux/amd64`, pushed and named by its digest, and every deployment
+   declaration submitted and compared, as written, with its
    service's newest version: an unchanged one changes nothing, a change of
    only `replicas` or `public_ports` is applied to that version in place, and
    any other change makes a new version, which replaces the service's
@@ -441,6 +444,8 @@ as it would have, with the same stdout and exit code. Update with
 line, and run the original command again only if it failed. If the line
 remains after the update, stop and tell the user.
 [Deprecated CLI version](https://docs.uniac.ai/cli/output.md#deprecated-cli-version).
+On a CLI earlier than 0.3.43, `push` fails with `404 Not Found` (exit 7) and
+a report that says `retryable`: it takes the same update, not a retry.
 
 ## A minimal composition
 
