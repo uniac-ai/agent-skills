@@ -120,6 +120,11 @@ An address under the user's own domain comes from a
   dashboard and zero replicas included; a declared value applies on every
   deploy. Without its volume, the service loses the volume, whose data stays in
   the project.
+- **`uniac env set` changes a service, not the file.** It makes a new version
+  with that variable changed and everything else kept, which replaces the
+  replicas. The next deploy sets the file's variables again, so put a change
+  that should last into `uniac.yaml` too: with the same value there, the deploy
+  changes nothing.
 - **A deploy's success says nothing about the application.** It succeeds once
   the containers have started, even if they exit a second later. `healthy`
   means only that the process runs. An exited process is restarted
@@ -141,8 +146,8 @@ An address under the user's own domain comes from a
 - **A volume only grows, and is charged at its size.** Start small: a larger
   `size_gb` on a later deploy grows it while the service runs, and a smaller one
   changes nothing.
-- **`env` values are stored as written,** and the dashboard shows them. Keep a
-  `uniac.yaml` that holds secrets out of version control.
+- **`env` values are stored as written,** and the dashboard and `uniac env` show
+  them. Keep a `uniac.yaml` that holds secrets out of version control.
 
 Data and money are the user's to risk. Each of these needs the user's request
 or their yes:
