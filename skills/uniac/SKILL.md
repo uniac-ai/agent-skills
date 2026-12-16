@@ -175,10 +175,16 @@ address.
   notice stays after the update, tell the user.
 - **The file.** When `uniac plan` or `uniac deploy` refuses something in
   `uniac.yaml`, nothing was deployed. Update the CLI first, since an older one
-  also refuses newer fields. If the new one still refuses it, rewrite what it
-  names in the form [composition.md](references/composition.md) gives, run
-  `uniac plan`, and go on. Keep the names that `uniac status` shows for services
-  and volumes: another name is another service, with an empty volume.
+  also refuses newer fields, and a file of a newer
+  [version](https://docs.uniac.ai/composition/yaml.md#file-version) stays as it
+  is. If the new one still refuses the file, rewrite what it names in the form
+  [composition.md](references/composition.md) gives, run `uniac plan`, and go
+  on. Keep the names that `uniac status` shows for services and volumes:
+  another name is another service, with an empty volume.
+- **A line on stderr that starts ``Add `version: 1` to``** names files that do
+  not state their version. They deploy as version 1, so adding the line changes
+  nothing that runs. A CLI before 0.3.46 refuses it (`field version not found`),
+  so first update every place that deploys the file, CI included.
 
 ## Getting help
 
