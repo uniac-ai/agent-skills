@@ -10,6 +10,7 @@ The application description, compressed. Complete contracts:
 
 | Top-level field | Required | Meaning |
 |---|---|---|
+| `version` | No | `1`, the format's version: [File version](#file-version). Every new file states it. |
 | `resources` | Unless `workspace` is present | Resource name → typed resource. Names match `^[a-z0-9]+(?:(?:__?|-+)[a-z0-9]+)*$` and are unique in the file. |
 | `workspace` | No | `name`, `description`, `includes` (literal relative directories, each with its own `uniac.yaml`). |
 | `runtime` | No | `yaml`, the only value. |
@@ -17,6 +18,27 @@ The application description, compressed. Complete contracts:
 Every resource needs `type`; unknown fields are rejected at every level.
 Four types exist: `service`, `singleton` (both are definitions),
 `deployment` (instantiation) and `route`.
+
+## File version
+
+The CLI reads one version of the format, and refuses a file of any other
+before it builds or sends anything (`manifest`: exit 5 from `uniac deploy`, 1
+from `uniac plan`). A file without `version` is version 1, and each file of a
+workspace states its own.
+
+- **The file is older than the CLI reads.** Update every file the CLI names,
+  step by step from the table in
+  [File version](https://docs.uniac.ai/composition/yaml.md#file-version), and
+  run `uniac plan`. Before `uniac deploy`, tell the user which public
+  addresses the updated files change: an address that a deploy removes does
+  not come back.
+- **The file is newer than the CLI reads.** Update the CLI with
+  `npm install -g @uniac/cli`; the file stays as it is.
+- **A stderr line starting ``Add `version: 1` to``** names the files that
+  state no version. They deploy as version 1. Adding the line changes nothing
+  that is deployed, and a CLI earlier than 0.3.46 refuses the key
+  (`field version not found`), so first check the CLI wherever the files are
+  deployed from, CI included.
 
 ## Definitions: `type: service` and `type: singleton`
 
@@ -111,6 +133,7 @@ An API built from `./api/Dockerfile` listening on 8080, and a private Redis
 with durable storage; the API learns Redis's address through a reference.
 
 ```yaml
+version: 1
 runtime: yaml
 resources:
   api_definition:

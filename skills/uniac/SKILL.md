@@ -56,11 +56,13 @@ Platform behavior: [platform.md](references/platform.md).
 ## The workflow
 
 1. **Describe** the application in `uniac.yaml` at its root
-   ([composition.md](references/composition.md)). `uniac init` writes a
-   starter for one prebuilt image.
+   ([composition.md](references/composition.md)), a new file starting with
+   `version: 1`. `uniac init` writes a starter for one prebuilt image.
 2. **Validate** with `uniac plan`: schema, references and build paths, checked
    locally, and the declared routes listed with each domain they name that
-   the account does not have; `--json` prints the generated description.
+   the account does not have; `--json` prints the generated description. If
+   it refuses a file for its `version`, or asks on stderr to add one, follow
+   [File version](references/composition.md#file-version) before deploying.
 3. **Sign in once** with `uniac auth login` (browser). In CI, set
    `UNIAC_ACCESS_TOKEN`.
 4. **Choose the destination**: `uniac project create <name>`, then
@@ -437,6 +439,7 @@ a connection that closed first.
 ## A minimal composition
 
 ```yaml
+version: 1
 runtime: yaml
 resources:
   api_definition:
