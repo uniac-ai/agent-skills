@@ -130,8 +130,8 @@ An address under the user's own domain comes from a
   only that the process runs, not that the application answers. A container
   that cannot start, or keeps exiting, keeps its deploy in progress:
   `uniac deploy` exits 10 after five minutes, and the instances' status in
-  `uniac status` shows why. An exited process is restarted (`unhealthy`), and
-  after five quick exits in a row it stays stopped (`failed`).
+  `uniac status` shows why. An exited process is restarted (`unhealthy`), at
+  most 2 minutes apart, for as long as it is wanted.
 - **Logs go with the version that wrote them.** Read a failing version's logs
   before deploying the next one; `uniac logs <service> --previous` reads the
   run before the last restart.

@@ -6,8 +6,9 @@ Complete contracts: [Service](https://docs.uniac.ai/resources/service.md),
 
 ## Versions
 
-A service runs one **deployment version** at a time, the `v<N>` that
-`uniac status` prints. A deploy compares each declaration, as written in the
+A service's **deployment version** is the `v<N>` that `uniac status` prints:
+its newest, which can still be in progress while the version it replaces
+serves. A deploy compares each declaration, as written in the
 file, with the service's newest version:
 
 | What differs | What the deploy does |
@@ -23,15 +24,15 @@ both. A `singleton` stops the old replica first.
 ## Instances
 
 Each replica is an **instance** with a key, a UUID. `uniac status`, `logs` and
-`exec` name it by the key's first 8 characters. A new version, a scale-up and
-the replacement of a failed instance start instances with new keys.
+`exec` name it by the key's first 8 characters. A new version and a scale-up
+start instances with new keys.
 
 | Status | Meaning, and what to do |
 |---|---|
 | `starting` | Waiting for a node with enough free memory, or the container is starting. If it stays, the memory asked for has no room yet: the deploy waits for it. Ask for less memory or fewer replicas, or wait. |
 | `healthy` | The container's process runs, and the instance receives new connections. The application may still not listen, and then connections are refused. |
 | `unhealthy` | The process exited and is being restarted. Read `uniac logs <service> --previous`. |
-| `failed` | The container could not start, or exited five times in a row within a minute of starting. Read the logs, then deploy a fix. |
+| `failed` | The container could not start and has never run, so it has no logs; the platform keeps starting it. Check the image and `start_command`, then deploy a fix. |
 | `terminating` | Being stopped, as the previous version's instances are during a deploy. |
 | `unknown` | The platform cannot observe it now. Read again later. |
 
@@ -45,9 +46,9 @@ version.
 
 A replica that waits for room keeps its deploy in progress. A `singleton` has
 stopped its old replica by then, so it is down until there is room, and a new
-deploy replaces the waiting one. A new deploy of a `service` replaces it only
-once running, so it needs room beside what already runs; a lower replica count
-set in the dashboard, or deleting the service, ends the wait.
+deploy replaces the waiting one. A new deploy of a `service` needs room beside
+the earlier replicas that keep serving until its own are `healthy`; a lower
+replica count set in the dashboard, or deleting the service, ends the wait.
 [Size](https://docs.uniac.ai/resources/service.md#size)
 
 ## Volumes
@@ -71,7 +72,7 @@ retries it, and the dashboard's volume window can withdraw it.
 
 An instance keeps what it writes to stdout and stderr for its current run and
 the run before it, the last 8 MiB of each; a run is one start of the container.
-Logs survive restarts, also while the instance is `failed`. They are removed
+Logs survive restarts. They are removed
 with the instance, by a new version, a scale-down, a pause or a delete, and
 start over when the platform moves the instance to another node. An application
 that needs its logs for longer sends them elsewhere.

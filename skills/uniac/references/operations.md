@@ -87,7 +87,8 @@ takes longer goes on.
 
 ## Reading `uniac status`
 
-- `service <name> v<N>` is a service with a serving version. Without `v<N>`, or
+- `service <name> v<N>` is a service and its newest version, which can still
+  be in progress while earlier versions' instances serve. Without `v<N>`, or
   with a `state unread` warning after a deploy, its state was not read: run
   `uniac status <service>`.
 - `status … (1/2)` is replicas observed out of replicas in effect.
