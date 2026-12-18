@@ -91,19 +91,21 @@ declaration. An application that takes its port from `PORT` needs `PORT` in its
     public_ports: [{port: 8080, type: http}]
 ```
 
-- **`http`** gives an `https://` address for browsers and HTTP clients. TLS
-  ends at Uniac's edge, and a request has 60 seconds. **`tcp`** gives a host and
-  port for raw protocols such as a database's. A service has at most one of
-  each. Uniac picks the address, the public `tcp` port included, and
-  `uniac status` shows it in the `endpoint` row.
+- **`http`** gives an address such as `https://api-k3x9.uniac.app` for browsers
+  and HTTP clients. TLS ends at Uniac's edge, and a request has 60 seconds.
+  **`tcp`** gives a host and port for raw protocols such as a database's. A
+  service has at most one of each. Uniac picks the address, the public `tcp`
+  port included, and `uniac status` shows it in the `endpoint` row.
 - **The list is the service's whole exposure, on every deploy.** A deploy whose
   file leaves it out, or leaves one entry out, removes that address, one set in
   the dashboard included. Compare the file with `uniac status` first.
-- **An address belongs to the service and its port.** Removing the entry or
-  naming another port ends the address, and a later entry gets a new one. Tell
-  the user before a deploy that does this.
-- **Anyone with the address can call it**, so the application checks its own
-  callers. A database that only the project uses needs no entry.
+- **An address belongs to the service and its type.** Naming another port
+  keeps it. Removing the entry ends it, and a later entry gets a new one: tell
+  the user before a deploy that removes one.
+- **Every address is public.** Anyone who has it reaches the service, and the
+  random ending of an `http` address keeps nothing private, so the application
+  checks its own callers. A database that only the project uses needs no
+  entry.
 
 An address under the user's own domain comes from a
 [route](references/domains.md#routes) instead, and needs none of this.
