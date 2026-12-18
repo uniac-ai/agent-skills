@@ -12,7 +12,7 @@ file, with the service's newest version:
 
 | What differs | What the deploy does |
 |---|---|
-| Nothing | Nothing. If that version's deploy failed, it is tried again; if it is in progress, it goes on. |
+| Nothing | Nothing. If that version's deploy is in progress, it goes on. |
 | Only the replica count or the public address, and that version's deploy succeeded | Changes the version in place; its other replicas keep running. |
 | Anything else: image, `env`, `start_command`, size, volume | Makes a new version, which replaces the replicas. |
 
