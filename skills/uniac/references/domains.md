@@ -84,7 +84,7 @@ access to their DNS, publishes them exactly as printed:
 | Field | Meaning |
 |---|---|
 | `domain` | A domain the account has, or is getting. |
-| `hostnames` | 1–10 names: the domain itself or names under it, no wildcard. An account's routes have at most 25. |
+| `hostnames` | 1–10 names: the domain itself or names under it, no wildcard. An account's routes have at most 25 on the account's domains. |
 | `service`, `port` | The service and its listen port. |
 | `purge_on_deploy` | `false` keeps the edge's cache when a deploy replaces the service's replicas. `true` when absent. |
 
@@ -103,14 +103,19 @@ waits for none of them. `uniac route list` shows where each hostname stands:
 A route taken out of `uniac.yaml` goes on serving until `uniac route delete
 <name>`, which stops its hostnames at once.
 
+The list also has a route for each
+[public endpoint](../SKILL.md#making-a-service-public), such as `web-http` at
+`web-k3x9.uniac.app` for the service `web`. It follows the service's
+`public_ports`: change or remove it there.
+
 ## The edge's cache
 
-A route's hostnames have a cache in front of the service. It keeps a response
-only when the response's headers give it a lifetime:
-`CDN-Cache-Control`, for the edge alone, else `Cache-Control` with `s-maxage` or
-`max-age`, else `Expires`. It keeps none with `no-store`, `no-cache`,
-`private`, `Set-Cookie` or `Vary: *`. For a request with a cookie or an
-`Authorization` header, it uses only responses marked `public`, `s-maxage` or
+A route's hostnames on the account's domains have a cache in front of the
+service. It keeps a response only when the response's headers give it a
+lifetime: `CDN-Cache-Control`, for the edge alone, else `Cache-Control` with
+`s-maxage` or `max-age`, else `Expires`. It keeps none with `no-store`,
+`no-cache`, `private`, `Set-Cookie` or `Vary: *`. For a request with a cookie or
+an `Authorization` header, it uses only responses marked `public`, `s-maxage` or
 `CDN-Cache-Control`, so never mark a personal page that way. `x-cache: HIT` or
 `MISS` on a response says who answered.
 
