@@ -86,7 +86,7 @@ access to their DNS, publishes them exactly as printed:
 | `domain` | A domain the account has, or is getting. |
 | `hostnames` | 1–10 names: the domain itself or names under it, no wildcard. An account's routes have at most 25. |
 | `service`, `port` | The service and its listen port. |
-| `purge_on_deploy` | `false` keeps the edge's cache when a new version replaces the old one. `true` when absent. |
+| `purge_on_deploy` | `false` keeps the edge's cache when a deploy replaces the service's replicas. `true` when absent. |
 
 `uniac deploy` creates or updates the declared routes before it builds, and
 waits for none of them. `uniac route list` shows where each hostname stands:
@@ -114,8 +114,8 @@ only when the response's headers give it a lifetime:
 `CDN-Cache-Control`, so never mark a personal page that way. `x-cache: HIT` or
 `MISS` on a response says who answered.
 
-A new version of the service empties the route's cache, and so does
-`uniac route purge <name>`, for content that changes without a deploy.
+A deploy that replaces the service's replicas empties the route's cache, and so
+does `uniac route purge <name>`, for content that changes without a deploy.
 [Caching](https://docs.uniac.ai/resources/domain.md#caching)
 
 ## DNS records on a bought domain
