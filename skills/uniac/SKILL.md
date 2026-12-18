@@ -112,16 +112,18 @@ An address under the user's own domain comes from a
 
 - **A deploy compares, and changes only what differs.** An unchanged
   declaration with an unchanged image does nothing, so deploying again is not a
-  restart. A changed replica count or public address is applied in place.
-  Anything else makes a new version, which replaces the replicas. To go back
-  to an earlier release, deploy its sources or images again.
+  restart. Only another image makes a new version; any other change is made
+  in place and keeps the `v<N>`. A changed replica count or public address
+  keeps the running replicas, and `env`, `start_command`, size or volume
+  replaces them. To go back to an earlier release, deploy its sources or
+  images again.
 - **What the file leaves out is either kept or removed.** Without `replicas`,
   `vcpu` or `memory_mib`, the service keeps its current value, one set in the
   dashboard and zero replicas included; a declared value applies on every
   deploy. Without its volume, the service loses the volume, whose data stays in
   the project.
-- **`uniac env set` changes a service, not the file.** It makes a new version
-  with that variable changed and everything else kept, which replaces the
+- **`uniac env set` changes a service, not the file.** It changes that
+  variable in place, keeping everything else and the `v<N>`, and replaces the
   replicas. The next deploy sets the file's variables again, so put a change
   that should last into `uniac.yaml` too: with the same value there, the deploy
   changes nothing.
@@ -135,13 +137,13 @@ An address under the user's own domain comes from a
 - **Logs go with the version that wrote them.** Read a failing version's logs
   before deploying the next one; `uniac logs <service> --previous` reads the
   run before the last restart.
-- **A singleton stops before its successor starts.** Each new version of it has
-  a gap, and one that fails to start leaves the service stopped until a deploy
-  works.
-- **References are read when a service's version is created.** `uniac deploy`
-  waits for a referenced service first, so a first deploy fills them in. Later,
-  a changed value in `db` reaches `api` only with `api`'s own next version,
-  which takes a change to `api` itself, such as to another `env` value.
+- **A singleton stops before its successor starts.** Each change that replaces
+  its replica has a gap, and one that fails to start leaves the service stopped
+  until a deploy works.
+- **References are read when a service's replicas are replaced by a change.**
+  `uniac deploy` waits for a referenced service first, so a first deploy fills
+  them in. Later, a changed value in `db` reaches `api` only with a change to
+  `api`'s own image, `env`, `start_command`, size or volume.
   Services that reference each other in a cycle start with those references
   left out, with a warning.
   Services start independently, so an application retries its connections.

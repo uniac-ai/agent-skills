@@ -14,18 +14,20 @@ file, with the service's newest version:
 | What differs | What the deploy does |
 |---|---|
 | Nothing | Nothing. If that version's deploy is in progress, it goes on. |
-| Only the replica count or the public address, and that version's deploy succeeded | Changes the version in place; its other replicas keep running. |
-| Anything else: image, `env`, `start_command`, size, volume | Makes a new version, which replaces the replicas. |
+| Only the replica count or the public address | Changes the version in place; its replicas keep running. |
+| Only a larger `size_gb` | Grows the volume while the service runs. |
+| `env`, `start_command`, size or volume, with the same image | Changes the version in place, keeping its `v<N>`, and replaces the replicas. |
+| The image | Makes a new version, which replaces the replicas. |
 
-A `service` starts the new version beside the old one, so it needs room for
+A `service` starts the new replicas beside the old ones, so it needs room for
 both. A `singleton` stops the old replica first.
 [Versions](https://docs.uniac.ai/resources/service.md#runtime-and-deployment-versions)
 
 ## Instances
 
 Each replica is an **instance** with a key, a UUID. `uniac status`, `logs` and
-`exec` name it by the key's first 8 characters. A new version and a scale-up
-start instances with new keys.
+`exec` name it by the key's first 8 characters. A change that replaces the
+replicas and a scale-up start instances with new keys.
 
 | Status | Meaning, and what to do |
 |---|---|
@@ -41,8 +43,8 @@ start instances with new keys.
 ## Size
 
 `memory_mib` is a hard limit for all processes of a replica together, and is
-reserved for it. `vcpu` is a ceiling on shared CPU. A changed size makes a new
-version.
+reserved for it. `vcpu` is a ceiling on shared CPU. A changed size is made in
+place and replaces the replicas.
 
 A replica that waits for room keeps its deploy in progress. A `singleton` has
 stopped its old replica by then, so it is down until there is room, and a new
@@ -58,7 +60,7 @@ replica count set in the dashboard, or deleting the service, ends the wait.
 | A singleton declares a new `name` | A new volume, `<service>.<name>`, holding only `lost+found`. |
 | It declares the name of a volume no service is bound to | The volume is bound again with its data, at the same or another `mount_path`. |
 | The volume is bound to another service, or being deleted | The deploy is refused. |
-| A larger `size_gb` | A new version, and the volume grows while the service runs. The container sees the space within seconds, and the larger size is charged from then. |
+| A larger `size_gb` | The volume grows while the service runs, with no restart. The container sees the space within seconds, and the larger size is charged from then. |
 | An equal or smaller `size_gb` | No change. |
 | The declaration is removed, or the service deleted | The volume is unbound and keeps its data, as `available`. |
 | `uniac volume delete <service>.<name>` | The data is destroyed. Refused while a service is bound to the volume. |
@@ -73,7 +75,8 @@ retries it, and the dashboard's volume window can withdraw it.
 An instance keeps what it writes to stdout and stderr for its current run and
 the run before it, the last 8 MiB of each; a run is one start of the container.
 Logs survive restarts. They are removed
-with the instance, by a new version, a scale-down, a pause or a delete, and
+with the instance, by a change that replaces the replicas, a scale-down, a
+pause or a delete, and
 start over when the platform moves the instance to another node. An application
 that needs its logs for longer sends them elsewhere.
 [Logs](https://docs.uniac.ai/resources/service.md#logs)
