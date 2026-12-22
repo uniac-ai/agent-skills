@@ -16,7 +16,7 @@ An API built from `./api/Dockerfile`, with two replicas, and a private Postgres
 with a volume.
 
 ```yaml
-version: 1
+version: 0.0.1
 resources:
   api_definition:
     type: service
@@ -52,7 +52,7 @@ resources:
 
 | Top-level field | Meaning |
 |---|---|
-| `version` | `1`, the version of this format. Each file of a workspace states its own. |
+| `version` | `0.0.1`, the version of this format, written x.y.z. Each file of a workspace states its own. |
 | `resources` | Name → resource. Each has a `type`: `service` or `singleton` (definitions), `deployment`, or `route` ([fields](domains.md#routes)). Required unless `workspace` is present. |
 | `workspace` | The [packages](#workspaces) that make up one project. |
 | `runtime` | `yaml`, the default and only value. |
@@ -104,7 +104,7 @@ cycle start with those references left out, with a warning.
 ## Workspaces
 
 ```yaml
-version: 1
+version: 0.0.1
 workspace:
   includes: [./api, ./jobs]
 ```
