@@ -158,29 +158,32 @@ or their yes:
 
 Usage draws on the account's prepaid credit. When none is left, every service in
 every project of the account stops, and its address no longer reaches it. Volumes
-keep their data and are still charged. Estimate when that will be once a session,
-and again after a deploy that adds or enlarges something:
+keep their data and are still charged. Once a session, estimate when that will
+be, and again after a deploy that adds or enlarges something:
 
 1. **What a day costs.** Divide the total of `uniac usage` by the days from the
    start of the month to its `priced through` time. That average misses what
    started or grew lately: for it, add its size at the
    [usage rates](https://uniac.ai/pricing), the most its CPU, memory and volume
    can cost.
-2. **What is left.** The dashboard's [Settings page](https://uniac.ai/settings)
-   shows the user the available credit, when each part of it expires, the
-   subscription and auto-reload. Ask them for these.
-3. **The date** is when the daily cost has used up the credit, or sooner if the
-   credit expires first: trial credit does 30 days after the first sign-in, and a
-   subscription's included credit at the end of its monthly cycle, when a
-   subscription that renews brings the next.
+2. **What is left.** The same report's `credit` row is the available credit. Each
+   `credit expires` row is a part of it, used before the rest, and its end.
+   `credit renews` is what each monthly cycle of the subscription brings, and when
+   the next one does. A row that does not apply is left out
+   ([rows](https://docs.uniac.ai/cli/output.md#usage-output)).
+3. **The date** is when the daily cost has used up the credit, counting what
+   expires unused and what renews. With an `auto-reload` row, credit is bought as
+   it runs low, so the services stop only if the card is declined, a month costs
+   more than the row's monthly cap allows, or the row's `until` has passed.
 
 If the services would stop within 14 days, tell the user before you finish: the
 estimated date, what costs the most, and what would keep the services running.
-On the Settings page that is subscribing or, once subscribed, buying credit or
-turning on auto-reload. Running less helps too, with fewer replicas or without a
-service they no longer need. The choice is theirs, so change none of it unasked.
-Without the figures from the dashboard, tell them the daily cost and where to
-compare it with their credit.
+On the dashboard's [Settings page](https://uniac.ai/settings) that is subscribing
+or, once subscribed, buying credit or turning on auto-reload. Running less helps
+too, with fewer replicas or without a service they no longer need. The choice is
+theirs, so change none of it unasked. When there is no `credit` row, or a row
+says `not read`, tell them the daily cost and that the Settings page shows their
+credit.
 
 `hold account_compute_restricted` in `uniac status` means that the services are
 stopped already, as they are without credit. They start again by themselves once
