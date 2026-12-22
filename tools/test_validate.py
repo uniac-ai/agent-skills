@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from validate import parse_frontmatter, validate_links
+from validate import parse_frontmatter, validate_links, validate_version
 
 
 class LinksTest(unittest.TestCase):
@@ -35,6 +35,19 @@ class LinksTest(unittest.TestCase):
             "skills/uniac/SKILL.md: site route '/resources/service'; skills are read as files",
             "skills/uniac/SKILL.md: 'https://docs.uniac.ai/resources/service' is a page URL; link the page's Markdown (.md)",
         ])
+
+
+class VersionTest(unittest.TestCase):
+    def test_a_changed_skill_states_a_higher_version(self):
+        def defects(version, published):
+            return validate_version(version, published, "x")
+
+        old = "# Uniac\n\nSkill version 0.0.9. Check it.\n"
+        self.assertEqual(defects("# Uniac\n\nSkill version 0.0.10. Check it.\n", old), [])
+        self.assertEqual(defects(old, None), [])
+        self.assertEqual(defects(old, "# Uniac\n"), [])
+        self.assertEqual(defects(old, old), ["x: the skill changed, so raise its 'Skill version'"])
+        self.assertEqual(defects("# Uniac\n", old), ["x: no line starts with 'Skill version x.y.z'"])
 
 
 class FrontmatterTest(unittest.TestCase):

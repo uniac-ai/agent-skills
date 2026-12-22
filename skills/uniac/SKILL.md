@@ -5,6 +5,9 @@ description: "Build, run and operate web apps, websites, agents, databases and b
 
 # Uniac
 
+Skill version 0.0.1. Check once a session that it is
+[the newest](#an-outdated-cli-skill-or-file).
+
 Uniac runs applications as containers in the cloud. `uniac.yaml` describes an
 application, and the `uniac` CLI builds it with the local Docker daemon and
 deploys it to a project.
@@ -46,7 +49,7 @@ https://docs.uniac.ai/llms.txt lists the pages.
 
 ## The order of work
 
-1. **Check the CLI** once a session:
+1. **Check the versions** of the CLI and this skill once a session:
    [An outdated CLI, skill or file](#an-outdated-cli-skill-or-file).
 2. **Describe** the application in `uniac.yaml` at its root, starting from the
    example in [composition.md](references/composition.md).
@@ -187,41 +190,42 @@ and volumes ([Terms](https://uniac.ai/terms)).
 
 ## An outdated CLI, skill or file
 
-Bringing the CLI, this skill and `uniac.yaml` up to date, in that order, is your
-work, and needs no permission. Tell the user first only if it takes away
-something they have, such as a public address.
+The CLI, this skill and `uniac.yaml` each have a version. Once a session, before
+its first deploy, compare your CLI and your copy of the skill with the newest:
 
-- **The CLI.** Run `uniac version` before a session's first deploy. Before
-  0.3.43, `uniac deploy` fails at `push` with `404 Not Found`, and only an
-  update helps: `npm install -g @uniac/cli`, and any version the project pins,
-  as in a CI workflow. A notice on stderr that the running version is
-  [deprecated](https://docs.uniac.ai/cli/output.md#deprecated-cli-version) asks
-  for the same update; the command itself ran normally. If the notice stays
-  after the update, tell the user.
-- **This skill.** Your copy is old when the current CLI or the documentation
-  disagrees with it, and until it agrees, the documentation decides. To update
-  it, run your agent's command on the
-  [setup page](https://docs.uniac.ai/setup.md) again. A Claude Code plugin, with
-  its files under `plugins/cache`, takes
+```sh
+uniac version; npm view @uniac/cli version
+curl -sL https://raw.githubusercontent.com/uniac-ai/agent-skills/main/skills/uniac/SKILL.md | grep -om1 'Skill version [0-9.]*[0-9]'
+```
+
+`uniac plan` and `uniac deploy` check the file's version. Update what is outdated,
+in the order CLI, skill, file. That is your work, and needs no permission. Tell
+the user first only if it takes away something they have, such as a public
+address.
+
+- **The CLI.** Run `npm install -g @uniac/cli`, and raise any version the project
+  pins to the newest, as in a CI workflow.
+- **This skill.** Your copy's version is at its top. Run your agent's command on
+  the [setup page](https://docs.uniac.ai/setup.md) again. A Claude Code plugin,
+  with its files under `plugins/cache`, takes
   `claude plugin marketplace update uniac` and then
   `claude plugin update uniac@uniac`, and its new files are in `skills/uniac`
   under the `installPath` in `claude plugin list --json`; if the shell has no
-  `claude`, ask the user to type `/plugin marketplace update uniac`. Then read
-  the files from disk, since loading the skill again can repeat the old text.
-- **The file.** When the CLI refuses something in `uniac.yaml`, nothing was
-  deployed. Update the CLI first, since an older one also refuses newer fields,
-  then the skill, and rewrite what the CLI names in the form the skill gives.
-  A file of a newer
-  [version](https://docs.uniac.ai/composition/yaml.md#file-version) than the CLI
-  stays as it is. Keep the names that `uniac status` shows for services and
-  volumes: another name is another service, with an empty volume.
-- **A refused `version` line.** Writing the version the CLI names changes nothing
-  that runs. `version must be an integer` comes from a CLI older than the file:
-  update it, and keep the line.
-- **A line on stderr that starts ``Add `version: 0.0.1` to``** names files
-  that do not state their version. They deploy as version 0.0.1, so adding the
-  line changes nothing that runs. A CLI before 0.3.48 refuses it, so first
-  update every place that deploys the file, CI included.
+  `claude`, ask the user to type `/plugin marketplace update uniac`. After any
+  update, read the files from disk, since loading the skill again can repeat the
+  old text. Where your copy and the documentation disagree, the documentation decides.
+- **The file.** Rewrite what the CLI names in the form the updated skill gives.
+  Keep the names that `uniac status` shows for services and volumes: another name
+  is another service, with an empty volume.
+
+| What an outdated version looks like | What it means, and what to do |
+|---|---|
+| `This version of the Uniac CLI (…) is deprecated`, on stderr | The command itself ran normally. Update the CLI; if the line stays, tell the user. [Details](https://docs.uniac.ai/cli/output.md#deprecated-cli-version) |
+| `uniac.yaml is version …, and this CLI reads version …`, `version must be an integer`, or `field version not found` | The CLI is older than the file, and nothing was deployed. Update the CLI, and leave the file as it is. |
+| `404 Not Found` from `uniac deploy` at `push` | The CLI is older than 0.3.43. Update it. |
+| ``Add `version: 0.0.1` to …``, on stderr | The file states no version, and was read as 0.0.1. Adding the line changes nothing that runs. A CLI before 0.3.48 refuses it, so first update every place that deploys the file, CI included. |
+| `version is written x.y.z`, or `there is no version …` | Nothing was deployed. Write the [version](https://docs.uniac.ai/composition/yaml.md#file-version) that the message names, which changes nothing that runs. |
+| Anything else in `uniac.yaml` refused | Nothing was deployed. Update the CLI, since an older one refuses newer fields, then the skill, then the file. |
 
 ## Getting help
 

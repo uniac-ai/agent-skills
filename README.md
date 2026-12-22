@@ -49,5 +49,11 @@ LICENSE                        MIT — required by the Cursor marketplace
 strictest installers, that relative links resolve inside the skill, that no
 site-route link (`/page`) remains, and that every `docs.uniac.ai` Markdown
 URL answers. CI runs it and a live resolve through the ecosystem installer
-on every pull request and push to `main`. Merging to `main` is the release:
+on every pull request and push to `main`.
+
+`SKILL.md` states its `Skill version` at the top. Agents compare it with the one
+on `main` to learn that their copy is outdated, so a change under `skills/` raises
+its last number. On a pull request, CI checks that it did.
+
+Merging to `main` is the release:
 it is what `npx skills add` and the plugin marketplace fetch.
