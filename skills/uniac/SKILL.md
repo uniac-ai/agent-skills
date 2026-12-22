@@ -5,7 +5,7 @@ description: "Build, run and operate web apps, websites, agents, databases and b
 
 # Uniac
 
-Skill version 0.0.2. Check once a session that it is
+Skill version 0.0.3. Check once a session that it is
 [the newest](#an-outdated-cli-skill-or-file).
 
 Uniac runs applications as containers in the cloud. `uniac.yaml` describes an
@@ -225,6 +225,7 @@ address.
 | What an outdated version looks like | What it means, and what to do |
 |---|---|
 | `This version of the Uniac CLI (…) is deprecated`, on stderr | The command itself ran normally. Update the CLI; if the line stays, tell the user. [Details](https://docs.uniac.ai/cli/output.md#deprecated-cli-version) |
+| `A copy of the uniac agent skill that states no version is outdated`, on stderr | The CLI prints this whichever copy you have. Yours states its version, so compare that with the newest, as above. |
 | `uniac.yaml is version …, and this CLI reads version …`, `version must be an integer`, or `field version not found` | The CLI is older than the file, and nothing was deployed. Update the CLI, and leave the file as it is. |
 | `404 Not Found` from `uniac deploy` at `push` | The CLI is older than 0.3.43. Update it. |
 | ``Add `version: 0.0.1` to …``, on stderr | The file states no version, and was read as 0.0.1. Adding the line changes nothing that runs. A CLI before 0.3.48 refuses it, so first update every place that deploys the file, CI included. |
