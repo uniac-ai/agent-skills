@@ -181,10 +181,13 @@ something they have, such as a public address.
   [version](https://docs.uniac.ai/composition/yaml.md#file-version) than the CLI
   stays as it is. Keep the names that `uniac status` shows for services and
   volumes: another name is another service, with an empty volume.
-- **A line on stderr that starts ``Add `version: 1` to``** names files that do
-  not state their version. They deploy as version 1, so adding the line changes
-  nothing that runs. A CLI before 0.3.46 refuses it (`field version not found`),
-  so first update every place that deploys the file, CI included.
+- **A refused `version` line.** Writing the version the CLI names changes nothing
+  that runs. `version must be an integer` comes from a CLI older than the file:
+  update it, and keep the line.
+- **A line on stderr that starts ``Add `version: 0.0.1` to``** names files
+  that do not state their version. They deploy as version 0.0.1, so adding the
+  line changes nothing that runs. A CLI before 0.3.48 refuses it, so first
+  update every place that deploys the file, CI included.
 
 ## Getting help
 
