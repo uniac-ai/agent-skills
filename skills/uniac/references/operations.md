@@ -5,6 +5,11 @@ contracts: [Uniac CLI](https://docs.uniac.ai/cli/overview.md),
 [Output and errors](https://docs.uniac.ai/cli/output.md),
 [Authentication](https://docs.uniac.ai/cli/authentication.md).
 
+Contents: [commands](#commands),
+[which project a command acts on](#which-project-a-command-acts-on),
+[credentials](#credentials), [deploying](#deploying), [deleting](#deleting),
+[reading `uniac status`](#reading-uniac-status), [exit codes](#exit-codes).
+
 ## Commands
 
 `npm install -g @uniac/cli` installs it, with Node 18 or later;
@@ -24,7 +29,7 @@ contracts: [Uniac CLI](https://docs.uniac.ai/cli/overview.md),
 | `uniac env <service>` | Prints the service's variables as declared. `uniac env set <service> NAME=value` and `uniac env unset <service> NAME`, each with one or more, [change them](../SKILL.md#behaviors-to-plan-for) without a build. [Details](https://docs.uniac.ai/cli/overview.md#reading-and-changing-variables) |
 | `uniac usage [--month <YYYY-MM>] [--project <name>]` | Prints what usage cost, by category and project, or by service. |
 | `uniac service delete`, `volume delete`, `project delete` | [Deleting](#deleting). |
-| `uniac domain …`, `route …`, `approval list` | [Domains](domains.md#commands). |
+| `uniac domain …`, `route …`, `approval list` | [Domains, routes and DNS records](domains.md). |
 | `uniac auth login`, `status`, `token`, `logout` | [Credentials](#credentials). |
 
 ## Which project a command acts on
@@ -76,8 +81,8 @@ says where it got to:
 
 | Command | Effect |
 |---|---|
-| `uniac service delete <name>` | Removes the service and its address. Its volume stays. |
-| `uniac volume delete <service>.<name>` | Destroys the volume's data. |
+| `uniac service delete <name>` | Removes the service and its address. Its volume stays, unbound. |
+| `uniac volume delete <service>.<name>` | Destroys the volume's data. Refused while a service is bound to it. |
 | `uniac project delete <name>` | Destroys the project: services, routes, and every volume with its data. The account's domains stay. The name is free again once the platform has finished. |
 
 Each asks for the typed name. Without a terminal it needs `--silent`
