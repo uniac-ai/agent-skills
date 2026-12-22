@@ -97,7 +97,7 @@ declaration. An application that takes its port from `PORT` needs `PORT` in its
   **`tcp`** gives a host and port for raw protocols such as a database's. A
   service has at most one of each. Uniac picks the address, the public `tcp`
   port included, and `uniac status` shows it in the `endpoint` row.
-- **The list is the service's whole exposure, on every deploy.** A deploy whose
+- **The list is complete, on every deploy.** A deploy whose
   file leaves it out, or leaves one entry out, removes that address, one set in
   the dashboard included. Compare the file with `uniac status` first.
 - **An address belongs to the service and its type.** Naming another port
