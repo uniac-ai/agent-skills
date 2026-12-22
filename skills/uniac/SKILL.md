@@ -174,7 +174,8 @@ be, and again after a deploy that adds or enlarges something:
 3. **The date** is when the daily cost has used up the credit, counting what
    expires unused and what renews. With an `auto-reload` row, credit is bought as
    it runs low, so the services stop only if the card is declined, a month costs
-   more than the row's monthly cap allows, or the row's `until` has passed.
+   more than the row's monthly cap allows, or the row's `until`, the end of a
+   canceled subscription, has passed.
 
 If the services would stop within 14 days, tell the user before you finish: the
 estimated date, what costs the most, and what would keep the services running.
