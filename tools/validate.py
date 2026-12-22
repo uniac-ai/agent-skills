@@ -11,6 +11,8 @@ Checks, per skills/<name>/SKILL.md:
     spec requires (name, description) with non-empty string values;
   - name matches the directory;
   - every relative Markdown link resolves to a file inside the skill;
+  - it states its version, `Skill version x.y.z`, and with `--base <ref>` a skill
+    changed since that commit states a higher one than there;
   - no site-route link (`/page`) remains: the skill is read as files;
   - every docs.uniac.ai Markdown URL answers HTTP 200 (`--offline` skips).
 
@@ -18,6 +20,7 @@ Exits non-zero on any failure, printing one line per defect.
 """
 
 import re
+import subprocess
 import sys
 from pathlib import Path
 from urllib.error import HTTPError, URLError
@@ -30,6 +33,7 @@ FRONTMATTER_RE = re.compile(r"\A---\n(.*?)\n---\n", re.S)
 KEY_RE = re.compile(r"\A([A-Za-z][A-Za-z0-9_-]*):[ ](.*)\Z")
 LINK_RE = re.compile(r"\]\(([^)\s]+)\)")
 SCHEME_RE = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]*:")
+VERSION_RE = re.compile(r"^Skill version (\d+)\.(\d+)\.(\d+)\b", re.M)
 CODE_RE = re.compile(r"```.*?```|`[^`\n]*`", re.S)
 
 
@@ -63,6 +67,31 @@ def parse_frontmatter(text: str, defects: list, where: str) -> dict:
                 defects.append(f"{where}: {key} starts with YAML-reserved {value[0]!r} — quote it")
         fields[key] = value
     return fields
+
+
+def version_of(text: str) -> tuple[int, ...] | None:
+    m = VERSION_RE.search(text)
+    return tuple(map(int, m.groups())) if m else None
+
+
+def validate_version(text: str, published: str | None, where: str) -> list[str]:
+    """The skill states a version, higher than that of ``published``, the
+    text its changes start from, when it is given and states one."""
+    version = version_of(text)
+    if version is None:
+        return [f"{where}: no line starts with 'Skill version x.y.z'"]
+    if published is not None and version <= (version_of(published) or ()):
+        return [f"{where}: the skill changed, so raise its 'Skill version'"]
+    return []
+
+
+def published_text(path: str, skill: str, base: str) -> str | None:
+    """``path`` at ``base``, or None when ``skill`` has not changed since."""
+    git = ["git", "-C", str(ROOT)]
+    if subprocess.run([*git, "diff", "--quiet", base, "--", skill]).returncode == 0:
+        return None
+    shown = subprocess.run([*git, "show", f"{base}:{path}"], capture_output=True)
+    return shown.stdout.decode("utf-8") if shown.returncode == 0 else None
 
 
 def prose_of(text: str) -> str:
@@ -108,7 +137,9 @@ def validate_links(skills: list[Path], root: Path, offline: bool = False) -> lis
 
 
 def main() -> int:
-    offline = "--offline" in sys.argv[1:]
+    args = sys.argv[1:]
+    offline = "--offline" in args
+    base = args[args.index("--base") + 1] if "--base" in args else None
     defects: list[str] = []
     skill_dirs = sorted(p for p in SKILLS.iterdir() if p.is_dir())
     if not skill_dirs:
@@ -119,7 +150,10 @@ def main() -> int:
         if not md.exists():
             defects.append(f"{d.relative_to(ROOT)}: missing SKILL.md")
             continue
-        fields = parse_frontmatter(md.read_text(encoding="utf-8"), defects, where)
+        text = md.read_text(encoding="utf-8")
+        published = published_text(where, d.relative_to(ROOT).as_posix(), base) if base else None
+        defects.extend(validate_version(text, published, where))
+        fields = parse_frontmatter(text, defects, where)
         if fields:
             if fields.get("name") != d.name:
                 defects.append(f"{where}: name {fields.get('name')!r} != directory {d.name!r}")
