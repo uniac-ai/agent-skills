@@ -5,6 +5,11 @@ Complete contracts:
 [Service](https://docs.uniac.ai/resources/service.md),
 [Volume](https://docs.uniac.ai/resources/volume.md).
 
+Contents: [example](#a-complete-example), [file shape](#file-shape),
+[references in `env` values](#references-in-env-values),
+[workspaces](#workspaces),
+[what `uniac plan` leaves to the deploy](#what-uniac-plan-leaves-to-the-deploy).
+
 ## A complete example
 
 An API built from `./api/Dockerfile`, with two replicas, and a private Postgres
@@ -90,8 +95,11 @@ Neither service of the example has an address outside the project:
   a host; write that name out.
 - Every `${{` must be a valid reference, so `env` cannot hold a literal one.
 
-When a reference gets its value:
-[Behaviors to plan for](../SKILL.md#behaviors-to-plan-for).
+A service reads its references when a change replaces its replicas. A deploy
+waits for a referenced service first, so a first deploy fills them in. Later, a
+changed value in `db` reaches `api` only with a change to `api`'s own image,
+`env`, `start_command`, size or volume. Services that reference each other in a
+cycle start with those references left out, with a warning.
 
 ## Workspaces
 

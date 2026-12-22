@@ -7,6 +7,12 @@ either order. Complete contracts:
 [Domains and routes](https://docs.uniac.ai/resources/domain.md),
 [what the CLI prints](https://docs.uniac.ai/cli/output.md#domains-routes-and-approvals).
 
+Contents: [buying a name](#buying-a-name),
+[adding a name the user owns](#adding-a-name-the-user-owns), [routes](#routes),
+[the edge's cache](#the-edges-cache),
+[DNS records on a bought domain](#dns-records-on-a-bought-domain),
+[deleting a domain](#deleting-a-domain).
+
 Start with `uniac domain list`. A domain that is `active` needs only a route. A
 name the user owns, with DNS at another provider, is
 [added](#adding-a-name-the-user-owns), at no charge. Only a new name is bought.
@@ -25,8 +31,9 @@ picks the name, sees both prices, and agrees before you start it.
    and its renewal price.
 3. **`uniac domain buy <name>`** starts the purchase. It charges nothing yet.
 4. **A person approves it** at https://uniac.ai/approvals; you cannot. Give the
-   user the link. After that, the card is charged and the name registered, with
-   Uniac as the registrant.
+   user the link; `uniac approval list` shows what waits and what was decided.
+   After the approval, the card is charged and the name registered, with Uniac
+   as the registrant.
 5. **`uniac domain list`** shows it `active`, or why the purchase failed and
    what comes next. `uniac domain retry <name>` is a new purchase, so ask again
    first. If a registry refuses a name after the charge, Uniac refunds it.
@@ -100,8 +107,8 @@ waits for none of them. `uniac route list` shows where each hostname stands:
 | `refused, another route holds it` | One route holds a hostname, the first that named it, in any project. Remove it there. |
 | `refused, it's under a more specific domain …` | Another account holds a name closer to it. |
 
-A route taken out of `uniac.yaml` goes on serving until `uniac route delete
-<name>`, which stops its hostnames at once.
+`uniac route delete <name>` stops a route's hostnames at once. Taking the route
+out of `uniac.yaml` does not.
 
 The list also has a route for each
 [public endpoint](../SKILL.md#making-a-service-public), such as `web-http` at
@@ -121,14 +128,15 @@ an `Authorization` header, it uses only responses marked `public`, `s-maxage` or
 
 A deploy that replaces the service's replicas empties the route's cache, and so
 does `uniac route purge <name>`, for content that changes without a deploy.
-[Caching](https://docs.uniac.ai/resources/domain.md#caching)
 
 ## DNS records on a bought domain
 
 For mail, or to prove the domain to another service. A domain the user added has
 its records at their own provider.
 
-`uniac domain record-add <name> <type> <host> <value> [--priority <n>]`
+`uniac domain record-add <name> <type> <host> <value> [--priority <n>]` adds a
+record, `uniac domain records <name>` lists them with their ids, and
+`uniac domain record-remove <name> <id>` removes one.
 
 - `MX` goes at `@`, the domain itself, with a priority. `TXT` goes at `@` or at
   a name that starts with `_`, such as `_dmarc`. `CNAME` goes only at a name
@@ -143,19 +151,6 @@ its records at their own provider.
 
 `uniac domain delete <name>` ends an added domain in any phase. Of a bought one
 it removes only a purchase that failed or was declined, or a domain that
-expired. Its routes stay, and their hostnames stop.
-
-## Commands
-
-| Command | Use |
-|---|---|
-| `uniac domain list`, `search`, `check`, `tlds` | Read only. |
-| `uniac domain buy`, `retry` | Start a purchase. |
-| `uniac domain add <name>` | Adds a name the user owns. |
-| `uniac domain auto-renew <name> on\|off` | Turns yearly renewal on or off. |
-| `uniac domain records <name>`, `record-add`, `record-remove <name> <id>` | A bought domain's records. |
-| `uniac route list`, `purge <name>`, `delete <name>` | The linked project's routes. |
-| `uniac approval list` | What waits for a person, and what was decided. |
-
-`domain delete`, `record-remove` and `route delete` ask for a typed name, as
+expired. Its routes stay, and their hostnames stop. Like `record-remove` and
+`route delete`, it asks for a typed name, as
 [every delete](operations.md#deleting) does.

@@ -1,10 +1,11 @@
 # Platform: what runs, and how it behaves
 
-Complete contracts: [Service](https://docs.uniac.ai/resources/service.md),
-[Volume](https://docs.uniac.ai/resources/volume.md),
-[How Uniac works](https://docs.uniac.ai/index.md).
+Contents: [what a deploy changes](#what-a-deploy-changes),
+[instances](#instances), [size](#size), [volumes](#volumes), [logs](#logs),
+[commands in a container](#commands-in-a-container),
+[the dashboard](#the-dashboard).
 
-## Versions
+## What a deploy changes
 
 A service's **deployment version** is the `v<N>` that `uniac status` prints:
 its newest, which can still be in progress while the version it replaces
@@ -14,13 +15,10 @@ file, with the service's newest version:
 | What differs | What the deploy does |
 |---|---|
 | Nothing | Nothing. If that version's deploy is in progress, it goes on. |
-| Only the replica count or the public address | Changes the version in place; its replicas keep running. |
-| Only a larger `size_gb` | Grows the volume while the service runs. |
+| Only the replica count, the public address or a larger `size_gb` | Changes the version in place; its replicas keep running. |
 | `env`, `start_command`, size or volume, with the same image | Changes the version in place, keeping its `v<N>`, and replaces the replicas. |
 | The image | Makes a new version, which replaces the replicas. |
 
-A `service` starts the new replicas beside the old ones, so it needs room for
-both. A `singleton` stops the old replica first.
 [Versions](https://docs.uniac.ai/resources/service.md#runtime-and-deployment-versions)
 
 ## Instances
@@ -31,9 +29,9 @@ replicas and a scale-up start instances with new keys.
 
 | Status | Meaning, and what to do |
 |---|---|
-| `starting` | Waiting for a node with enough free memory, or the container is starting. If it stays, the memory asked for has no room yet: the deploy waits for it. Ask for less memory or fewer replicas, or wait. |
+| `starting` | The container is starting, or waits for a node with enough free memory. If it stays, there is no [room](#size) yet: wait, or ask for less memory or fewer replicas. |
 | `healthy` | The container's process runs, and the instance receives new connections. The application may still not listen, and then connections are refused. |
-| `unhealthy` | The process exited and is being restarted. Read `uniac logs <service> --previous`. |
+| `unhealthy` | The process exited and is being restarted, at most 2 minutes apart, for as long as it is wanted. Read `uniac logs <service> --previous`, the run before the last restart. |
 | `failed` | The container could not start and has never run, so it has no logs; the platform keeps starting it. Check the image and `start_command`, then deploy a fix. |
 | `terminating` | Being stopped, as the previous version's instances are during a deploy. |
 | `unknown` | The platform cannot observe it now. Read again later. |
@@ -43,14 +41,13 @@ replicas and a scale-up start instances with new keys.
 ## Size
 
 `memory_mib` is a hard limit for all processes of a replica together, and is
-reserved for it. `vcpu` is a ceiling on shared CPU. A changed size is made in
-place and replaces the replicas.
+reserved for it. `vcpu` is a ceiling on shared CPU.
 
-A replica that waits for room keeps its deploy in progress. A `singleton` has
-stopped its old replica by then, so it is down until there is room, and a new
-deploy replaces the waiting one. A new deploy of a `service` needs room beside
-the earlier replicas that keep serving until its own are `healthy`; a lower
-replica count set in the dashboard, or deleting the service, ends the wait.
+A replica that waits for room keeps its deploy in progress. A `service` starts
+its new replicas beside the old ones, which serve until the new are `healthy`,
+so it needs room for both. A `singleton` has stopped its old replica, so it is
+down until there is room, and a new deploy replaces the waiting replica. A lower
+replica count set in the dashboard, or deleting the service, ends either wait.
 [Size](https://docs.uniac.ai/resources/service.md#size)
 
 ## Volumes
@@ -63,9 +60,8 @@ replica count set in the dashboard, or deleting the service, ends the wait.
 | A larger `size_gb` | The volume grows while the service runs, with no restart. The container sees the space within seconds, and the larger size is charged from then. |
 | An equal or smaller `size_gb` | No change. |
 | The declaration is removed, or the service deleted | The volume is unbound and keeps its data, as `available`. |
-| `uniac volume delete <service>.<name>` | The data is destroyed. Refused while a service is bound to the volume. |
-| `uniac project delete <name>` | Every volume is destroyed, bound or not. |
 
+Only [deleting](operations.md#deleting) a volume or its project destroys data.
 While a growth is pending, `uniac status` shows both sizes; the platform
 retries it, and the dashboard's volume window can withdraw it.
 [Lifecycle](https://docs.uniac.ai/resources/volume.md#lifecycle)
@@ -74,11 +70,10 @@ retries it, and the dashboard's volume window can withdraw it.
 
 An instance keeps what it writes to stdout and stderr for its current run and
 the run before it, the last 8 MiB of each; a run is one start of the container.
-Logs survive restarts. They are removed
-with the instance, by a change that replaces the replicas, a scale-down, a
-pause or a delete, and
-start over when the platform moves the instance to another node. An application
-that needs its logs for longer sends them elsewhere.
+They are removed with the instance, by a change that replaces the replicas, a
+scale-down, a pause or a delete, and start over when the platform moves the
+instance to another node. An application that needs its logs for longer sends
+them elsewhere.
 [Logs](https://docs.uniac.ai/resources/service.md#logs)
 
 ## Commands in a container
@@ -92,9 +87,9 @@ command can get the application OOM-killed.
 |---|---|---|
 | Ends | At 120 seconds | After 15 minutes without input, or at 1 hour |
 | Command | 64 KiB; stdin 1 MiB; output 16 MiB | 512 bytes |
-| Open at once | 4 per account, 2 per instance | 4 per account, 2 per instance |
 
-At the end of the time, on an interrupt and on a lost connection, only the
+An account can have 4 of each open at once, and an instance 2 of each. At the
+end of the time, on an interrupt and on a lost connection, only the
 program itself is stopped: processes it started keep running. So start longer
 work in the background and look at its output later, or run it in `tmux`, which
 also keeps a terminal's session.

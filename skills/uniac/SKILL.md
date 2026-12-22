@@ -9,15 +9,15 @@ Uniac runs applications as containers in the cloud. `uniac.yaml` describes an
 application, and the `uniac` CLI builds it with the local Docker daemon and
 deploys it to a project.
 
-This skill is what to know before acting. The documentation owns every
-contract: when an exact field, limit or message matters, read the page's
-Markdown, as in `curl -sL https://docs.uniac.ai/resources/service.md`.
+The documentation owns every contract: when an exact field, limit or message
+matters, read the page's Markdown, as in
+`curl -sL https://docs.uniac.ai/resources/service.md`.
 https://docs.uniac.ai/llms.txt lists the pages.
 
 | Read | For |
 |---|---|
 | [composition.md](references/composition.md) | Writing or changing `uniac.yaml`: a complete example, fields, names, references, workspaces |
-| [platform.md](references/platform.md) | Versions, instance states, size, volumes, logs, commands in a container |
+| [platform.md](references/platform.md) | What a deploy replaces, instance states, size, volumes, logs, commands in a container |
 | [operations.md](references/operations.md) | The CLI: commands, which project they act on, CI, deleting, output, exit codes |
 | [domains.md](references/domains.md) | Buying or adding a domain, routes to a service, DNS records, the edge's cache |
 
@@ -41,8 +41,8 @@ https://docs.uniac.ai/llms.txt lists the pages.
   outside, a service is unreachable until you
   [make it public](#making-a-service-public).
 - A project keeps its own live state. Removing something from `uniac.yaml`
-  deletes nothing: the service, volume or route stays until a delete command
-  removes it.
+  deletes nothing: the service, volume or route stays, and keeps running or
+  serving, until a delete command removes it.
 
 ## The order of work
 
@@ -74,9 +74,10 @@ https://docs.uniac.ai/llms.txt lists the pages.
 |---|---|
 | `service` or `singleton`? | `service` for anything that can run as interchangeable copies: APIs, front ends, workers. `singleton` for anything that must be alone or needs a volume: databases, persistent caches, schedulers. A service keeps its type: a deploy that switches it is rejected. |
 | Where does state live? | On a singleton's volume, or in a store outside Uniac. |
-| How much memory? | Enough for the peak: past it, a process is OOM-killed. A new service gets 512 MiB unless `memory_mib` says otherwise. |
+| How much memory? | Set `memory_mib` to the application's peak: past it, a process is OOM-killed, and the default is the smallest size. |
+| How large a volume? | Start small. It is charged at its size, a later deploy can grow it while the service runs, and nothing shrinks it. |
 | How do services find each other? | By name: the service `db` is the host `db`. In an `env` value, `${{db.VAR}}` reads a variable that `db` declares ([references](references/composition.md#references-in-env-values)). |
-| One file or several? | One `uniac.yaml` for one application. A [workspace](references/composition.md#workspaces) when packages in subdirectories each own a file; they still deploy together, to one project. |
+| When is a [workspace](references/composition.md#workspaces) needed? | When subdirectories each keep a `uniac.yaml` of their own. They still deploy together, to one project. |
 
 ## Making a service public
 
@@ -96,7 +97,7 @@ declaration. An application that takes its port from `PORT` needs `PORT` in its
   **`tcp`** gives a host and port for raw protocols such as a database's. A
   service has at most one of each. Uniac picks the address, the public `tcp`
   port included, and `uniac status` shows it in the `endpoint` row.
-- **The list is the service's whole exposure, on every deploy.** A deploy whose
+- **The list is complete, on every deploy.** A deploy whose
   file leaves it out, or leaves one entry out, removes that address, one set in
   the dashboard included. Compare the file with `uniac status` first.
 - **An address belongs to the service and its type.** Naming another port
@@ -112,46 +113,29 @@ An address under the user's own domain comes from a
 
 ## Behaviors to plan for
 
-- **A deploy compares, and changes only what differs.** An unchanged
-  declaration with an unchanged image does nothing, so deploying again is not a
-  restart. Only another image makes a new version; any other change is made
-  in place and keeps the `v<N>`. A changed replica count or public address
-  keeps the running replicas, and `env`, `start_command`, size or volume
-  replaces them. To go back to an earlier release, deploy its sources or
-  images again.
+- **A deploy changes only what differs.** An unchanged declaration with an
+  unchanged image does nothing, so deploying again is not a restart.
+  [What a deploy changes](references/platform.md#what-a-deploy-changes) says
+  which changes replace the running replicas. To go back to an earlier release,
+  deploy its sources or images again.
 - **What the file leaves out is either kept or removed.** Without `replicas`,
   `vcpu` or `memory_mib`, the service keeps its current value, one set in the
   dashboard and zero replicas included; a declared value applies on every
-  deploy. Without its volume, the service loses the volume, whose data stays in
-  the project.
-- **`uniac env set` changes a service, not the file.** It changes that
-  variable in place, keeping everything else and the `v<N>`, and replaces the
-  replicas. The next deploy sets the file's variables again, so put a change
-  that should last into `uniac.yaml` too: with the same value there, the deploy
-  changes nothing.
-- **A deploy waits for running processes, and never fails.** It succeeds once
-  as many instances are `healthy` as the replica count, and `healthy` means
-  only that the process runs, not that the application answers. A container
-  that cannot start, or keeps exiting, keeps its deploy in progress:
-  `uniac deploy` exits 10 after five minutes, and the instances' status in
-  `uniac status` shows why. An exited process is restarted (`unhealthy`), at
-  most 2 minutes apart, for as long as it is wanted.
-- **Logs go with the version that wrote them.** Read a failing version's logs
-  before deploying the next one; `uniac logs <service> --previous` reads the
-  run before the last restart.
+  deploy. A variable or the volume that the file leaves out is taken from the
+  service; the volume's data stays in the project.
+- **`uniac env set` changes a service, not the file.** It replaces the replicas
+  with the new value, and the next deploy sets exactly the file's variables
+  again. Put a change that should last into `uniac.yaml` too.
+- **`healthy` means that the process runs,** not that the application answers,
+  and a deploy succeeds once as many instances are `healthy` as the replica
+  count. A container that cannot start, or keeps exiting, does not fail its
+  deploy but keeps it in progress, until `uniac deploy` exits 10.
 - **A singleton stops before its successor starts.** Each change that replaces
   its replica has a gap, and one that fails to start leaves the service stopped
   until a deploy works.
-- **References are read when a service's replicas are replaced by a change.**
-  `uniac deploy` waits for a referenced service first, so a first deploy fills
-  them in. Later, a changed value in `db` reaches `api` only with a change to
-  `api`'s own image, `env`, `start_command`, size or volume.
-  Services that reference each other in a cycle start with those references
-  left out, with a warning.
-  Services start independently, so an application retries its connections.
-- **A volume only grows, and is charged at its size.** Start small: a larger
-  `size_gb` on a later deploy grows it while the service runs, and a smaller one
-  changes nothing.
+- **Logs go with the version that wrote them.** Read a failing version's
+  [logs](references/platform.md#logs) before deploying the next one.
+- **Services start independently,** so an application retries its connections.
 - **`env` values are stored as written,** and the dashboard and `uniac env` show
   them. Keep a `uniac.yaml` that holds secrets out of version control.
 
@@ -173,35 +157,29 @@ Bringing the CLI, this skill and `uniac.yaml` up to date, in that order, is your
 work, and needs no permission. Tell the user first only if it takes away
 something they have, such as a public address.
 
-- **The CLI.** `uniac deploy` takes 0.3.43 or later. Run `uniac version` before
-  a session's first deploy, and update an earlier one with
-  `npm install -g @uniac/cli`, along with any version the project pins, as in a
-  CI workflow. An earlier release fails at `push` with `404 Not Found` (exit 7)
-  and calls it `retryable`, but only the update helps.
-- **A notice on stderr that starts `This version of the Uniac CLI (`** means
-  that the running version is
-  [deprecated](https://docs.uniac.ai/cli/output.md#deprecated-cli-version). The
-  command ran normally, so update, and repeat it only if it failed. If the
-  notice stays after the update, tell the user.
-- **This skill.** Suspect your copy when the current CLI or the documentation
-  disagrees with it, as when `uniac plan` refuses a form that the skill gives.
-  Update it the way it was installed. Your agent's command on the
-  [setup page](https://docs.uniac.ai/setup.md), run again, replaces the files in
-  place. A Claude Code plugin, with its files under `plugins/cache`, takes
+- **The CLI.** Run `uniac version` before a session's first deploy. Before
+  0.3.43, `uniac deploy` fails at `push` with `404 Not Found`, and only an
+  update helps: `npm install -g @uniac/cli`, and any version the project pins,
+  as in a CI workflow. A notice on stderr that the running version is
+  [deprecated](https://docs.uniac.ai/cli/output.md#deprecated-cli-version) asks
+  for the same update; the command itself ran normally. If the notice stays
+  after the update, tell the user.
+- **This skill.** Your copy is old when the current CLI or the documentation
+  disagrees with it, and until it agrees, the documentation decides. To update
+  it, run your agent's command on the
+  [setup page](https://docs.uniac.ai/setup.md) again. A Claude Code plugin, with
+  its files under `plugins/cache`, takes
   `claude plugin marketplace update uniac` and then
-  `claude plugin update uniac@uniac`. Its new files are in another directory:
-  `skills/uniac` under the `installPath` in `claude plugin list --json`. If the
-  shell has no `claude`, ask the user to type
-  `/plugin marketplace update uniac`. Then read the files again from disk, since
-  loading the skill again can repeat the old text. Until your copy agrees, the
-  documentation decides.
-- **The file.** When `uniac plan` or `uniac deploy` refuses something in
-  `uniac.yaml`, nothing was deployed. Update the CLI first, since an older one
-  also refuses newer fields, and a file of a newer
-  [version](https://docs.uniac.ai/composition/yaml.md#file-version) stays as it
-  is. If the new one still refuses a form that this skill gives, update the
-  skill. Then rewrite what the CLI names in the form the skill now gives, and
-  run `uniac plan`. Keep the names that `uniac status` shows for services and
+  `claude plugin update uniac@uniac`, and its new files are in `skills/uniac`
+  under the `installPath` in `claude plugin list --json`; if the shell has no
+  `claude`, ask the user to type `/plugin marketplace update uniac`. Then read
+  the files from disk, since loading the skill again can repeat the old text.
+- **The file.** When the CLI refuses something in `uniac.yaml`, nothing was
+  deployed. Update the CLI first, since an older one also refuses newer fields,
+  then the skill, and rewrite what the CLI names in the form the skill gives.
+  A file of a newer
+  [version](https://docs.uniac.ai/composition/yaml.md#file-version) than the CLI
+  stays as it is. Keep the names that `uniac status` shows for services and
   volumes: another name is another service, with an empty volume.
 - **A line on stderr that starts ``Add `version: 1` to``** names files that do
   not state their version. They deploy as version 1, so adding the line changes
