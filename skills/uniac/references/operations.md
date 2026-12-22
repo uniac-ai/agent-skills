@@ -102,7 +102,8 @@ takes longer goes on.
 - `endpoint http https://… → :8080`: the public address, then the application's
   port.
 - `deploying` is a change in progress, and `hold` a reason of the platform's for
-  not finishing one.
+  not finishing one, such as
+  [no credit](../SKILL.md#when-the-credit-runs-out).
 - `volume` blocks give size and state: `bound to <service>`, `available` (no
   service, data intact), `provisioning`, `releasing` or `deleting`.
 

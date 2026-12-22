@@ -67,6 +67,8 @@ https://docs.uniac.ai/llms.txt lists the pages.
    address and instances; request the address, and read
    `uniac logs <service>`. `uniac exec <service> -- <command>` runs a command
    in a container.
+8. **Check how long the credit lasts,** and warn the user before their services
+   stop: [When the credit runs out](#when-the-credit-runs-out).
 
 ## Decisions
 
@@ -149,7 +151,39 @@ or their yes:
   charge, and turning off a domain's renewal lets the name go
   ([domains.md](references/domains.md)).
 
-`uniac usage` shows what the account's usage cost this month, by project.
+## When the credit runs out
+
+Usage draws on the account's prepaid credit. When none is left, every service in
+every project of the account stops, and its address no longer reaches it. Volumes
+keep their data and are still charged. Estimate when that will be once a session,
+and again after a deploy that adds or enlarges something:
+
+1. **What a day costs.** Divide the total of `uniac usage` by the days from the
+   start of the month to its `priced through` time. That average misses what
+   started or grew lately: for it, add its size at the
+   [usage rates](https://uniac.ai/pricing), the most its CPU, memory and volume
+   can cost.
+2. **What is left.** The dashboard's [Settings page](https://uniac.ai/settings)
+   shows the user the available credit, when each part of it expires, the
+   subscription and auto-reload. Ask them for these.
+3. **The date** is when the daily cost has used up the credit, or sooner if the
+   credit expires first: trial credit does 30 days after the first sign-in, and a
+   subscription's included credit at the end of its monthly cycle, when a
+   subscription that renews brings the next.
+
+If the services would stop within 14 days, tell the user before you finish: the
+estimated date, what costs the most, and what would keep the services running.
+On the Settings page that is subscribing or, once subscribed, buying credit or
+turning on auto-reload. Running less helps too, with fewer replicas or without a
+service they no longer need. The choice is theirs, so change none of it unasked.
+Without the figures from the dashboard, tell them the daily cost and where to
+compare it with their credit.
+
+`hold account_compute_restricted` in `uniac status` means that the services are
+stopped already, as they are without credit. They start again by themselves once
+there is credit, and until then a deploy stays in progress. An amount owed that
+stays unpaid suspends the account, and 30 days of suspension destroy its projects
+and volumes ([Terms](https://uniac.ai/terms)).
 
 ## An outdated CLI, skill or file
 
