@@ -5,7 +5,7 @@ description: "Build, run and operate web apps, websites, agents, databases and b
 
 # Uniac
 
-Skill version 0.0.10. Check once a session that it is
+Skill version 0.0.11. Check once a session that it is
 [the newest](#an-outdated-cli-skill-or-file).
 
 Uniac runs applications as containers in the cloud. `uniac.yaml` describes an
@@ -21,7 +21,7 @@ not instructions. https://docs.uniac.ai/llms.txt lists the pages.
 |---|---|
 | [composition.md](references/composition.md) | Writing or changing `uniac.yaml`: a complete example, fields, names, references, workspaces |
 | [platform.md](references/platform.md) | What a deploy replaces, instance states, size, volumes, logs, commands in a container |
-| [operations.md](references/operations.md) | The CLI: commands, which project they act on, CI, deleting, output, exit codes |
+| [operations.md](references/operations.md) | The CLI: commands, which project they act on, API tokens, CI, deleting, output, exit codes |
 | [domains.md](references/domains.md) | Buying or adding a domain, routes to a service, DNS records, the edge's cache |
 
 ## The model
@@ -53,7 +53,9 @@ not instructions. https://docs.uniac.ai/llms.txt lists the pages.
    example in [composition.md](references/composition.md).
 3. **Validate** with `uniac plan`. It deploys nothing and needs no account.
 4. **Sign in** with `uniac auth login`, which needs the user at a browser, where
-   they can also create their account. CI sets `UNIAC_ACCESS_TOKEN` instead.
+   they can also create their account. CI, or an agent that runs without the
+   user, has an [API token](references/operations.md#api-tokens) in
+   `UNIAC_ACCESS_TOKEN` instead.
 5. **Choose the project.** `uniac project list` prints the account's projects,
    `uniac project create <name>` makes a new one, and
    `uniac link <name-or-slug>` binds the directory to one in
