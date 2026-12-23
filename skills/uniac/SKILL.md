@@ -5,7 +5,7 @@ description: "Build, run and operate web apps, websites, agents, databases and b
 
 # Uniac
 
-Skill version 0.0.4. Check once a session that it is
+Skill version 0.0.5. Check once a session that it is
 [the newest](#an-outdated-cli-skill-or-file).
 
 Uniac runs applications as containers in the cloud. `uniac.yaml` describes an
@@ -28,14 +28,12 @@ https://docs.uniac.ai/llms.txt lists the pages.
 
 - An **account** owns **projects** and **domains**. A project is a deployment
   destination with its own services, volumes, routes and private network.
-- A **definition** (`type: service` or `type: singleton`) says what to run: an
-  image or a Dockerfile build, `env`, a size, a volume. By itself it runs
-  nothing.
-- A **deployment declaration** (`type: deployment`) runs a definition as a
-  **service**. The declaration's name is the service's identity: its private
+- A **service** (`type: service` or `type: singleton` in `uniac.yaml`) is an
+  image or a Dockerfile build that runs, with its `env`, size and volume. Every
+  one that the file declares runs. Its name is its identity: its private
   hostname, and the first part of its volume's name, `<service>.<volume>`. A
-  renamed declaration is a new service with a new, empty volume, while the old
-  service keeps running with the data.
+  renamed service is a new one with a new, empty volume, while the old one keeps
+  running with the data.
 - A `service` runs up to four interchangeable **replicas**, a `singleton` at
   most one.
 - A **volume** is durable storage for one singleton at a time, and outlives
@@ -62,10 +60,9 @@ https://docs.uniac.ai/llms.txt lists the pages.
    before deploying: it decides what the deploy changes.
 6. **Deploy** with `uniac deploy`. It applies the routes, builds or pulls every
    image, `image:` sources included, for `linux/amd64`, pushes it, submits
-   every deployment declaration of the project, and follows each for up to
-   five minutes. If it exits nonzero, read the
-   [exit codes](references/operations.md#exit-codes) before running it again:
-   10 means still in progress.
+   every service of the project, and follows each for up to five minutes. If it
+   exits nonzero, read the [exit codes](references/operations.md#exit-codes)
+   before running it again: 10 means still in progress.
 7. **Check the application itself.** `uniac status` shows each service's
    address and instances; request the address, and read
    `uniac logs <service>`. `uniac exec <service> -- <command>` runs a command
@@ -87,14 +84,14 @@ https://docs.uniac.ai/llms.txt lists the pages.
 
 ## Making a service public
 
-List the port the application listens on, at `0.0.0.0`, on its deployment
-declaration. An application that takes its port from `PORT` needs `PORT` in its
-`env`.
+List the port the application listens on, at `0.0.0.0`, in its service's
+`public_ports`. An application that takes its port from `PORT` needs `PORT` in
+its `env`.
 
 ```yaml
   api:
-    type: deployment
-    from: api_definition
+    type: service
+    build: ./api
     public_ports: [{port: 8080, type: http}]
 ```
 
@@ -219,9 +216,11 @@ address.
   `claude`, ask the user to type `/plugin marketplace update uniac`. After any
   update, read the files from disk, since loading the skill again can repeat the
   old text. Where your copy and the documentation disagree, the documentation decides.
-- **The file.** Rewrite what the CLI names in the form the updated skill gives.
-  Keep the names that `uniac status` shows for services and volumes: another name
-  is another service, with an empty volume.
+- **The file.** Make the changes that the CLI's message names. Keep the names
+  that `uniac status` shows for services and volumes: another name is another
+  service, with an empty volume.
+  [Version 0.0.1](references/composition.md#a-file-of-version-001) shows its
+  change to 0.0.2.
 
 | What an outdated version looks like | What it means, and what to do |
 |---|---|
@@ -229,8 +228,9 @@ address.
 | `A copy of the uniac agent skill that states no version is outdated`, on stderr | The CLI prints this whichever copy you have. Yours states its version, so compare that with the newest, as above. |
 | `uniac.yaml is version …, and this CLI reads version …`, `version must be an integer`, or `field version not found` | The CLI is older than the file, and nothing was deployed. Update the CLI, and leave the file as it is. |
 | `404 Not Found` from `uniac deploy` at `push` | The CLI is older than 0.3.43. Update it. |
-| ``Add `version: 0.0.1` to …``, on stderr | The file states no version, and was read as 0.0.1. Adding the line changes nothing that runs. A CLI before 0.3.48 refuses it, so first update every place that deploys the file, CI included. |
-| `version is written x.y.z`, or `there is no version …` | Nothing was deployed. Write the [version](https://docs.uniac.ai/composition/yaml.md#file-version) that the message names, which changes nothing that runs. |
+| `uniac.yaml … of the older version 0.0.1`, or `version 0.0.2 has no "type: deployment"` | Nothing was deployed, and what runs is untouched. [Change the file](references/composition.md#a-file-of-version-001). An older CLI refuses the changed file, so update every place that deploys it too, CI included. |
+| ``Add `version: 0.0.1` to …``, on stderr | The CLI is older than 0.3.52. Update it, then change the file as in the row above. |
+| `version is written x.y.z` | Nothing was deployed. Write the [version](https://docs.uniac.ai/composition/yaml.md#file-version) that the message names. |
 | Anything else in `uniac.yaml` refused | Nothing was deployed. Update the CLI, since an older one refuses newer fields, then the skill, then the file. |
 
 ## Getting help
