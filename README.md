@@ -1,59 +1,89 @@
-# agent-skills
+# Uniac
 
-Build and run web apps, websites, agents, databases and background workers
-on [Uniac](https://uniac.ai), the cloud platform for AI agents. This repository
-holds the public agent knowledge for it: one skill, `uniac`, that gives a
-coding agent an expert's working knowledge of building and operating
-applications on Uniac. The documentation at
-[docs.uniac.ai](https://docs.uniac.ai) is the source of every contract; the
-skill compresses it and names the page for each detail.
+Build and run web apps, websites, agents, databases and background workers on
+[Uniac](https://uniac.ai), the cloud platform for AI agents. This plugin holds
+one skill, `uniac`, which gives your coding agent an expert's working knowledge
+of the platform: it describes your application, deploys it, checks that it
+answers, and finds out why when it doesn't.
 
-The audience is a **consumer of Uniac** — an agent (or the engineer directing
-it) with an application that needs to be running. Nothing here assumes access
-to Uniac's own source, and nothing here documents how the platform is built.
+## What to ask for
+
+- "Deploy this project to Uniac and give me its address."
+- "Host this app on Uniac with a Postgres database."
+- "Run this script on Uniac as a background worker."
+- "My last Uniac deployment failed. Find out why and fix it."
+- "What does this project cost a day on Uniac, and how long will my credit last?"
 
 ## Install
 
-```sh
-npx -y skills@1.5.15 add uniac-ai/agent-skills -g
-```
-
-Offers the skill to the coding agents on the machine; re-run to update. The
-installer is pinned for Node 18 compatibility.
-
-In Claude Code the repository is also a plugin marketplace:
+In Claude Code:
 
 ```
 /plugin marketplace add uniac-ai/agent-skills
 /plugin install uniac@uniac
 ```
 
-The plugin's version is the commit it was installed from, so
-`/plugin marketplace update uniac` picks up every merge.
+In Codex:
 
-## Layout
-
-```
-skills/uniac/SKILL.md          what every task needs, and a table of what each reference covers
-skills/uniac/references/       one file per kind of task, read when the task needs it
-tools/validate.py              frontmatter, links and docs URLs
-.claude-plugin/                Claude Code marketplace + plugin manifest
-.codex-plugin/plugin.json      Codex plugin manifest
-plugin.json                    agent-plugins.org manifest (Cursor imports it)
-LICENSE                        MIT — required by the Cursor marketplace
+```sh
+codex plugin marketplace add uniac-ai/agent-skills
+codex plugin add uniac@uniac
 ```
 
-## Checks
+In Cursor and other agents:
 
-`python3 tools/validate.py` checks every skill's frontmatter against the
-strictest installers, that relative links resolve inside the skill, that no
-site-route link (`/page`) remains, and that every `docs.uniac.ai` Markdown
-URL answers. CI runs it and a live resolve through the ecosystem installer
-on every pull request and push to `main`.
+```sh
+npx -y skills@1.5.15 add uniac-ai/agent-skills -g
+```
 
-`SKILL.md` states its `Skill version` at the top. Agents compare it with the one
-on `main` to learn that their copy is outdated, so a change under `skills/` raises
-its last number. On a pull request, CI checks that it did.
+Deploying takes an agent that can run commands on a machine with Node 18 or later
+and Docker running, and a Uniac account, which you can create when the agent asks
+you to sign in. What you run is paid from the account's credit
+([pricing](https://uniac.ai/pricing.md)).
 
-Merging to `main` is the release:
-it is what `npx skills add` and the plugin marketplace fetch.
+## What your agent does with it
+
+The plugin is text for your agent to read: it has no hooks or servers, and nothing
+in it runs by itself. The scripts in `tools` check this repository. The skill has
+your agent do the following.
+
+- **Run the `uniac` command**, a compiled program from the npm package
+  [`@uniac/cli`](https://www.npmjs.com/package/@uniac/cli), which it installs and
+  keeps up to date without asking. The command sends Uniac your application's
+  images, which it builds with Docker or pulls with your Docker logins; what your
+  `uniac.yaml` says, environment variables and any passwords in them included; the
+  projects, variables, domains and DNS records your agent sets up; the domain names
+  it looks up; and the commands it runs in your containers, with any input it gives
+  them. Your dashboard shows the variables as they are written.
+- **Keep files on your machine**: the command stores your sign-in in
+  `~/.uniac/auth.json` and a record of each deployment in `~/.uniac/store`. When
+  `UNIAC_ACCESS_TOKEN` is set, it signs in to Uniac with that instead.
+- **Read your Uniac account** through the command: the state, logs and variables of
+  your services, and, once a session, what they cost and the credit left. It tells
+  you when the credit would run out within 14 days.
+- **Write files in your project**: `uniac.yaml`, which describes the application,
+  `.uniac/deploy.json`, which names the project it deploys to, a Dockerfile where
+  one is missing, the version of the command wherever your project names it, CI
+  included, and the changes to your code that a fix you asked for needs.
+- **Publish DNS records at your DNS provider**, if you gave it access, when you add a
+  domain you own to Uniac.
+- **Read public pages**: the documentation at docs.uniac.ai, the prices at
+  uniac.ai, npm for the newest version of the command, and this repository for the
+  newest version of the skill. When the documentation doesn't settle a failure, it
+  searches the forum at community.uniac.ai, and it posts there only if you
+  connected it to the forum with your account.
+- **Ask you first**, unless you requested it, before it runs a command that deletes a
+  service, a volume, a project or a domain, turns off a domain's renewal, or changes
+  a DNS record you already have. It tells you before a deployment that takes away a
+  public address. Before it buys a domain it always asks, and nothing is
+  charged until you approve the purchase at uniac.ai/approvals. Credit and
+  subscriptions are bought on the website, by you.
+
+## Help
+
+- [Documentation](https://docs.uniac.ai)
+- [Support forum](https://community.uniac.ai/c/support/8), support@uniac.ai for
+  account matters, or security@uniac.ai to report a vulnerability
+- [Privacy policy](https://uniac.ai/privacy) and [terms](https://uniac.ai/terms)
+
+To change this repository, read [CONTRIBUTING.md](CONTRIBUTING.md). MIT license.
