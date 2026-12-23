@@ -71,7 +71,7 @@ service.
 
 Services that share fields can use YAML's anchors and merge keys: with
 `api: &api` on one, `<<: *api` in another takes every field that it does not
-state itself, `type` included.
+state itself, `type`, `replicas` and `public_ports` included.
 
 ## A file of version 0.0.1
 
@@ -94,13 +94,16 @@ In 0.0.2 it is one, `cache: {type: singleton, image: redis:7-alpine, replicas: 1
 1. Keep the name of each `type: deployment`: it is the service's, and its
    volume's.
 2. Replace its `type: deployment` and `from` with every field of the resource
-   that `from` names, `type` included.
+   that `from` names, `type` included. Write out what a YAML alias (`*x`) in
+   them names.
 3. Delete the resources that a `from` named, and each `service` or `singleton`
    that none named, which would otherwise run too.
-4. Write `version: 0.0.2` in every file of the workspace.
+4. Write `version: 0.0.2` in every file of the workspace, in place of any other
+   version.
 
-`uniac plan` then prints the same `Artifact` digest as before, and a deploy
-changes nothing.
+`uniac plan` then prints the `Artifact` digest that
+`npx -y @uniac/cli@0.3.51 plan` prints for the file as it was, and both
+deploy the same.
 
 ## References in `env` values
 
