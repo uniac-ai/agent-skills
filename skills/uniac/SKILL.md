@@ -5,7 +5,7 @@ description: "Build, run and operate web apps, websites, agents, databases and b
 
 # Uniac
 
-Skill version 0.0.3. Check once a session that it is
+Skill version 0.0.4. Check once a session that it is
 [the newest](#an-outdated-cli-skill-or-file).
 
 Uniac runs applications as containers in the cloud. `uniac.yaml` describes an
@@ -79,7 +79,8 @@ https://docs.uniac.ai/llms.txt lists the pages.
 |---|---|
 | `service` or `singleton`? | `service` for anything that can run as interchangeable copies: APIs, front ends, workers. `singleton` for anything that must be alone or needs a volume: databases, persistent caches, schedulers. A service keeps its type: a deploy that switches it is rejected. |
 | Where does state live? | On a singleton's volume, or in a store outside Uniac. |
-| How much memory? | Set `memory_mib` to the application's peak: past it, a process is OOM-killed, and the default is the smallest size. |
+| How much memory? | Set `memory_mib` to the application's peak: past it, a process is OOM-killed, and the default is the smallest size. It is a limit, not what is billed. |
+| What will it cost? | The CPU and memory it uses, not the size you set. Read [pricing](https://uniac.ai/pricing.md) for the formula before you name a figure. Never multiply `vcpu` or `memory_mib` by hours: that is many times the real bill. |
 | How large a volume? | Start small. It is charged at its size, a later deploy can grow it while the service runs, and nothing shrinks it. |
 | How do services find each other? | By name: the service `db` is the host `db`. In an `env` value, `${{db.VAR}}` reads a variable that `db` declares ([references](references/composition.md#references-in-env-values)). |
 | When is a [workspace](references/composition.md#workspaces) needed? | When subdirectories each keep a `uniac.yaml` of their own. They still deploy together, to one project. |
@@ -163,9 +164,9 @@ be, and again after a deploy that adds or enlarges something:
 
 1. **What a day costs.** Divide the total of `uniac usage` by the days from the
    start of the month to its `priced through` time. That average misses what
-   started or grew lately: for it, add its size at the
-   [usage rates](https://uniac.ai/pricing), the most its CPU, memory and volume
-   can cost.
+   started or grew lately: for it, add an
+   [estimate](https://uniac.ai/pricing.md) from the CPU and memory it uses, not
+   the size it is set to, and from the size of its volume.
 2. **What is left.** The same report's `credit` row is the available credit. Each
    `credit expires` row is a part of it, used before the rest, and its end.
    `credit renews` is what each monthly cycle of the subscription brings, and when

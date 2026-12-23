@@ -71,8 +71,8 @@ project has at least one deployment declaration.
 | `image` or `build` | Exactly one. `image: <reference>`, or `build: <dir>`, or `build: {root, dockerfile, context, target}`. `root` is relative to this file and stays inside its directory; `dockerfile` (default `Dockerfile`) and `context` (default the root) are relative to `root` and stay inside it; `target` defaults to the last stage. |
 | `env` | Name → string. At most 64 variables of 4096 characters. `host` is reserved. |
 | `start_command` | Replaces the image's `ENTRYPOINT` and `CMD`. It is split with shell quoting and run without a shell. |
-| `vcpu` | Whole vCPUs per replica, 1–4; 1 for a new service. |
-| `memory_mib` | Memory per replica, 512–16384; 512 for a new service. |
+| `vcpu` | The limit of vCPUs per replica, a whole number, 1–4; 1 for a new service. |
+| `memory_mib` | The limit of memory per replica, 512–16384; 512 for a new service. |
 | `volumes` | Singletons only, at most one entry: `name` (lowercase letters, digits and dashes), `size_gb` (1–4096 GiB) and `mount_path` (absolute, not `/`). |
 
 ### Deployment declarations
