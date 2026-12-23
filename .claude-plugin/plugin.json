@@ -1,8 +1,8 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "uniac",
-  "displayName": "Uniac",
-  "description": "Build and run web apps, websites, agents, databases and background workers on Uniac, the cloud platform for AI agents.",
+  "displayName": "Uniac: App Deployment and Hosting",
+  "description": "Deploy, host and run web apps, websites, agents, databases and background workers on Uniac, the cloud platform for AI agents.",
   "icon": "./assets/icon.png",
   "author": {
     "name": "Uniac",

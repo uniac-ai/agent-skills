@@ -1,6 +1,6 @@
 # Uniac
 
-Build and run web apps, websites, agents, databases and background workers on
+Deploy, host and run web apps, websites, agents, databases and background workers on
 [Uniac](https://uniac.ai), the cloud platform for AI agents. This plugin holds
 one skill, `uniac`, which gives your coding agent an expert's working knowledge
 of the platform: it describes your application, deploys it, checks that it
