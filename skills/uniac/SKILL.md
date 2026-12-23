@@ -5,7 +5,7 @@ description: "Build, run and operate web apps, websites, agents, databases and b
 
 # Uniac
 
-Skill version 0.0.7. Check once a session that it is
+Skill version 0.0.8. Check once a session that it is
 [the newest](#an-outdated-cli-skill-or-file).
 
 Uniac runs applications as containers in the cloud. `uniac.yaml` describes an

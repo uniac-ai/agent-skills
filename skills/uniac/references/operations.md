@@ -98,8 +98,10 @@ takes longer goes on.
   with a `state unread` warning after a deploy, its state was not read: run
   `uniac status <service>`.
 - `status … (1/2)` is replicas observed out of replicas in effect.
-- `instance 5b1e0f8c healthy, started …`: the
-  [states](platform.md#instances).
+- `instance 5b1e0f8c-3d2a-… healthy, started …`: the instance's whole key, then its
+  [state](platform.md#instances). One that is not healthy can end with
+  [a reason](https://docs.uniac.ai/cli/output.md#instance-reasons), such as
+  `starting: no node has room for it`.
 - `endpoint http https://… → :8080`: the public address, then the application's
   port.
 - `deploying` is a change in progress, and `hold` a reason of the platform's for
@@ -122,7 +124,7 @@ A missing row means that the fact was not read, not that it is absent.
 | 7 `push` | The image upload failed. With `404 Not Found`, [update the CLI](../SKILL.md#an-outdated-cli-skill-or-file). |
 | 8 `deploy_failed` | The platform refused the request, or a newer deploy superseded the change. The message says why. |
 | 9 `unreachable` | The platform did not answer. Try again. |
-| 10 `pending` | Still in progress after five minutes. If `uniac status` shows the instances `failed` or `unhealthy`, the containers do not start or keep exiting: read `uniac logs <service>`, then deploy a fix. Otherwise watch `uniac status`, then deploy again for the services `not attempted`. |
+| 10 `pending` | Still in progress after five minutes, with the instances' reasons where they have one. If `uniac status` shows the instances `failed` or `unhealthy`, the containers do not start or keep exiting: read `uniac logs <service>`, then deploy a fix. Otherwise watch `uniac status`, then deploy again for the services `not attempted`. |
 | 70 `internal` | Anything else. |
 
 `uniac exec` exits with its command's own code, and like `docker exec` with 125
