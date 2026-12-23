@@ -40,8 +40,9 @@ replicas and a scale-up start instances with new keys.
 
 ## Size
 
-`memory_mib` is a hard limit for all processes of a replica together, and is
-reserved for it. `vcpu` is a ceiling on shared CPU.
+`memory_mib` is a hard limit for all processes of a replica together, and its
+node keeps that much free for it. `vcpu` is a ceiling on shared CPU. Neither is
+billed: the bill counts the [CPU and memory in use](https://uniac.ai/pricing.md).
 
 A replica that waits for room keeps its deploy in progress. A `service` starts
 its new replicas beside the old ones, which serve until the new are `healthy`,
