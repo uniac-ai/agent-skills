@@ -12,8 +12,7 @@ Contents: [commands](#commands),
 
 ## Commands
 
-`npm install -g @uniac/cli` installs it, with Node 18 or later;
-`npx -y @uniac/cli <command>` runs it without installing.
+`npm install -g @uniac/cli` installs it, with Node 18 or later.
 
 | Command | Use |
 |---|---|

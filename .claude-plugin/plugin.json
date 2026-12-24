@@ -1,12 +1,18 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "uniac",
-  "description": "Build and run web apps, websites, agents, databases and background workers on Uniac, the cloud platform for AI agents.",
+  "displayName": "Uniac: App Deployment and Hosting",
+  "description": "Deploy, host and run web apps, websites, agents, databases and background workers on Uniac, the cloud platform for AI agents.",
+  "icon": "./assets/icon.png",
   "author": {
     "name": "Uniac",
     "url": "https://uniac.ai"
   },
   "homepage": "https://uniac.ai",
+  "documentationUrl": "https://docs.uniac.ai",
+  "supportUrl": "https://community.uniac.ai/c/support/8",
+  "privacyPolicyUrl": "https://uniac.ai/privacy",
+  "termsOfServiceUrl": "https://uniac.ai/terms",
   "repository": "https://github.com/uniac-ai/agent-skills",
   "license": "MIT",
   "keywords": [
