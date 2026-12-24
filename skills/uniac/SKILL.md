@@ -5,7 +5,7 @@ description: "Build, run and operate web apps, websites, agents, databases and b
 
 # Uniac
 
-Skill version 0.0.7. Check once a session that it is
+Skill version 0.0.8. Check once a session that it is
 [the newest](#an-outdated-cli-skill-or-file).
 
 Uniac runs applications as containers in the cloud. `uniac.yaml` describes an
@@ -235,7 +235,7 @@ have, such as a public address.
 | `uniac.yaml is version …, and this CLI reads version …`, `version must be an integer`, or `field version not found` | The CLI is older than the file, and nothing was deployed. Update the CLI, and leave the file as it is. |
 | `404 Not Found` from `uniac deploy` at `push` | The CLI is older than 0.3.43. Update it. |
 | `uniac.yaml … of the older version 0.0.1`, or `version 0.0.2 has no …` | Nothing was deployed, and what runs is untouched. [Change the file](references/composition.md#a-file-of-version-001). An older CLI refuses the changed file, so update every place that deploys it too, CI included. |
-| ``Add `version: 0.0.1` to …``, on stderr | The CLI is older than 0.3.52. Update it, then change the file as in the row above. |
+| ``Add `version: 0.0.1` to …``, on stderr | The CLI is older than 0.3.53. Update it, then change the file as in the row above. |
 | `version is written x.y.z`, or `there is no version …` | Nothing was deployed. Write the [version](https://docs.uniac.ai/composition/yaml.md#file-version) that the message names. |
 | Anything else in `uniac.yaml` refused | Nothing was deployed. Update the CLI, since an older one refuses newer fields, then the file. |
 

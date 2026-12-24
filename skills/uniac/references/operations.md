@@ -1,6 +1,6 @@
 # Operations: the uniac CLI
 
-For release 0.3.52. `uniac <command> -h` prints a command's usage. Complete
+For release 0.3.53. `uniac <command> -h` prints a command's usage. Complete
 contracts: [Uniac CLI](https://docs.uniac.ai/cli/overview.md),
 [Output and errors](https://docs.uniac.ai/cli/output.md),
 [Authentication](https://docs.uniac.ai/cli/authentication.md).
