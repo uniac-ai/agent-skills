@@ -60,11 +60,10 @@ not instructions. https://docs.uniac.ai/llms.txt lists the pages.
    `uniac link <name-or-slug>` binds the directory to it in
    `.uniac/deploy.json`. In a directory that is already linked, read that file
    before deploying: it decides what the deploy changes.
-6. **Save what the deploy would take,** if the project already runs services. An
+6. **Compare the file with what runs,** if the project has services already. An
    `endpoint` in `uniac status` or a variable in `uniac env <service>` that the
-   file lacks is removed: add it to the file, or ask. Files that the application
-   writes outside a volume, such as uploads, are destroyed with the container:
-   copy them out with `uniac exec`, or ask, before you deploy.
+   file lacks is removed: add it, or ask. Files that a replaced container wrote
+   outside a volume are lost: copy them out with `uniac exec` first, or ask.
 7. **Deploy** with `uniac deploy`. It applies the routes, builds or pulls every
    image, `image:` sources included, for `linux/amd64`, pushes it, submits
    every deployment declaration of the project, and follows each for up to
@@ -110,7 +109,7 @@ declaration. An application that takes its port from `PORT` needs `PORT` in its
   port included, and `uniac status` shows it in the `endpoint` row.
 - **The list is complete, on every deploy.** A deploy whose
   file leaves it out, or leaves one entry out, removes that address, one set in
-  the dashboard included. Compare the file with `uniac status` first.
+  the dashboard included.
 - **An address belongs to the service and its type.** Naming another port
   keeps it. Removing the entry ends it, and a later entry gets a new one: tell
   the user before a deploy that removes one.
@@ -125,8 +124,8 @@ An address under the user's own domain comes from a
 ## Behaviors to plan for
 
 - **A deploy changes only what differs.** An unchanged declaration with an
-  unchanged image does nothing. No command restarts a service: set a variable to a
-  new value with `uniac env set`, such as `RESTARTED_AT`.
+  unchanged image does nothing. To restart a service, set a variable to a new
+  value with `uniac env set`, such as `RESTARTED_AT`.
   [What a deploy changes](references/platform.md#what-a-deploy-changes) says
   which changes replace the running replicas. To go back to an earlier release,
   deploy its sources or images again.
@@ -134,9 +133,8 @@ An address under the user's own domain comes from a
   current `replicas`, `vcpu` and `memory_mib`, one set in the dashboard and zero
   replicas included; a declared value applies on every deploy. Removed: a public
   address, a variable, and the volume, whose data stays in the project.
-- **`uniac env set` changes a service, not the file.** It replaces the replicas
-  with the new value, and the next deploy undoes it, unless `uniac.yaml` has the
-  change too.
+- **`uniac env set` changes a service, not the file.** It replaces the replicas,
+  and the next deploy undoes it unless `uniac.yaml` has the change too.
 - **`healthy` means that the process runs,** not that the application answers,
   and a deploy succeeds once as many instances are `healthy` as the replica
   count. A container that cannot start, or keeps exiting, does not fail its
@@ -147,14 +145,14 @@ An address under the user's own domain comes from a
 - **Logs go with the version that wrote them.** Read a failing version's
   [logs](references/platform.md#logs) before deploying the next one.
 - **Services start independently,** so an application retries its connections.
-- **`env` values reach the container as written.** Nothing is filled in from your
-  shell or a `.env` file: `${STRIPE_KEY}` arrives as that text. So a secret is
-  written out in `uniac.yaml`, and the dashboard and `uniac env` show it. Keep such
-  a file out of version control, and commit a copy without the secrets.
-- **Nothing is backed up.** Uniac keeps no copy of a volume and can't restore one
-  ([Terms](https://uniac.ai/terms)). Tell the user before others depend on the
-  data, and offer to [copy it](references/platform.md#commands-in-a-container)
-  out of Uniac regularly.
+- **`env` values reach the container as written:** `${STRIPE_KEY}` arrives as that
+  text, not as your shell's value. The dashboard and `uniac env` show them. Keep a
+  `uniac.yaml` that holds secrets out of version control, and commit a copy
+  without them.
+- **Data the user can't lose needs a copy outside Uniac.** The volume is the only
+  copy, and keeping others is the user's part ([Terms](https://uniac.ai/terms)).
+  Tell them so before customers depend on it, and offer to
+  [copy it out](references/platform.md#commands-in-a-container) regularly.
 
 Data, money and a live site are the user's to risk. Each of these needs the
 user's request or their yes:

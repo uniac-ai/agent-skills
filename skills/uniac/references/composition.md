@@ -47,8 +47,7 @@ resources:
   `db.data`.
 - A new volume contains `lost+found`, and Postgres refuses a data directory
   that is not empty, so `PGDATA` is a directory below the mount.
-- The file now holds a password, so it stays out of
-  [version control](../SKILL.md#behaviors-to-plan-for).
+- The file holds a password, so keep it out of version control.
 
 ## File shape
 
