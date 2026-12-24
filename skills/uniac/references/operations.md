@@ -1,6 +1,6 @@
 # Operations: the uniac CLI
 
-For release 0.3.48. `uniac <command> -h` prints a command's usage. Complete
+For release 0.3.53. `uniac <command> -h` prints a command's usage. Complete
 contracts: [Uniac CLI](https://docs.uniac.ai/cli/overview.md),
 [Output and errors](https://docs.uniac.ai/cli/output.md),
 [Authentication](https://docs.uniac.ai/cli/authentication.md).
@@ -19,6 +19,7 @@ Contents: [commands](#commands),
 | `uniac init` | Asks for a name and writes a starter `uniac.yaml` for one prebuilt image. |
 | `uniac plan [--json]` | Validates the file and lists what a deploy covers. |
 | `uniac project create <name>` | Makes a project. The name is lowercase letters, digits and dashes, and starts with a letter. |
+| `uniac project list` | Prints each project's name, slug and time of creation, and which one the directory is linked to. |
 | `uniac link <name-or-slug>` | Binds the directory to a project. |
 | `uniac deploy` | Deploys every declaration of the project. |
 | `uniac status [<service>]` | Prints what runs: versions, instances, addresses; without a service, also the project's volumes. |
@@ -41,7 +42,8 @@ it. The project they act on is then:
 2. else the one in `.uniac/deploy.json` at the project's root, which
    `uniac link` writes;
 3. else, for `deploy` alone, the one a person picks from a list, which is then
-   saved. Without a terminal, link first.
+   saved. Without a terminal, link first: `uniac project list` prints the names
+   and slugs.
 
 `project`, `usage`, `domain` and `approval` act on the account and work from any
 directory. `UNIAC_PLATFORM_URL` selects another platform than
