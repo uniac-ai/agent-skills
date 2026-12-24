@@ -22,8 +22,9 @@ file, with the service's newest version:
 
 ## Instances
 
-Each replica is an **instance** with a key, a UUID. `uniac status`, `logs` and
-`exec` name it by the key's first 8 characters. A change that replaces the
+Each replica is an **instance** with a key, a UUID, which `uniac status` prints
+whole. `uniac logs` begins each line with the key's first 8 characters, and
+`--instance` of `logs` and `exec` takes either. A change that replaces the
 replicas and a scale-up start instances with new keys.
 
 | Status | Meaning, and what to do |

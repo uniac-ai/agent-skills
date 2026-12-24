@@ -98,8 +98,10 @@ takes longer goes on.
   with a `state unread` warning after a deploy, its state was not read: run
   `uniac status <service>`.
 - `status … (1/2)` is replicas observed out of replicas in effect.
-- `instance 5b1e0f8c healthy, started …`: the
-  [states](platform.md#instances).
+- `instance 5b1e0f8c-3d2a-… healthy, started …`: its key and
+  [state](platform.md#instances), then the
+  [reason](https://docs.uniac.ai/cli/output.md#instance-reasons), if any, as in
+  `starting: no node has room for it`.
 - `endpoint http https://… → :8080`: the public address, then the application's
   port.
 - `deploying` is a change in progress, and `hold` a reason of the platform's for
