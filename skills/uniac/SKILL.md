@@ -235,7 +235,7 @@ have, such as a public address.
 | `404 Not Found` from `uniac deploy` at `push` | The CLI is older than 0.3.43. Update it. |
 | `uniac.yaml … of the older version 0.0.1`, or `version 0.0.2 has no …` | Nothing was deployed, and what runs is untouched. [Change the file](references/composition.md#a-file-of-version-001). An older CLI refuses the changed file, so update every place that deploys it too, CI included. |
 | ``Add `version: 0.0.1` to …``, on stderr | The CLI is older than 0.3.52. Update it, then change the file as in the row above. |
-| `version is written x.y.z` | Nothing was deployed. Write the [version](https://docs.uniac.ai/composition/yaml.md#file-version) that the message names. |
+| `version is written x.y.z`, or `there is no version …` | Nothing was deployed. Write the [version](https://docs.uniac.ai/composition/yaml.md#file-version) that the message names. |
 | Anything else in `uniac.yaml` refused | Nothing was deployed. Update the CLI, since an older one refuses newer fields, then the file. |
 
 ## Getting help
