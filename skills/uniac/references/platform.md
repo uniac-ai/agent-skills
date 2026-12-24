@@ -16,8 +16,7 @@ file, with the service's newest version:
 |---|---|
 | Nothing | Nothing. If that version's deploy is in progress, it goes on. |
 | Only the replica count, the public address or a larger `size_gb` | Changes the version in place; its replicas keep running. |
-| `env`, `start_command`, size or volume, with the same image | Changes the version in place, keeping its `v<N>`, and replaces the replicas. |
-| The image | Makes a new version, which replaces the replicas. |
+| The image, `env`, `start_command`, size or volume | Makes a new version, which replaces the replicas. |
 
 [Versions](https://docs.uniac.ai/resources/service.md#runtime-and-deployment-versions)
 
@@ -31,8 +30,8 @@ replicas and a scale-up start instances with new keys.
 |---|---|
 | `starting` | The container is starting, or waits for a node with enough free memory. If it stays, there is no [room](#size) yet: wait, or ask for less memory or fewer replicas. |
 | `healthy` | The container's process runs, and the instance receives new connections. The application may still not listen, and then connections are refused. |
-| `unhealthy` | The process exited and is being restarted, at most 2 minutes apart, for as long as it is wanted. Read `uniac logs <service> --previous`, the run before the last restart. |
-| `failed` | The container could not start and has never run, so it has no logs; the platform keeps starting it. Check the image and `start_command`, then deploy a fix. |
+| `unhealthy` | The process exited and is being restarted, at most 2 minutes apart. Read `uniac logs <service> --previous`, the run before the last restart. |
+| `failed` | The container exited or could not start 5 times in a row, each within a minute; the platform places it again after a wait of up to 5 minutes. Read `uniac logs <service>`, and with `--previous` the run before. Without either, check the image and `start_command`. Then deploy a fix. |
 | `terminating` | Being stopped, as the previous version's instances are during a deploy. |
 | `unknown` | The platform cannot observe it now. Read again later. |
 
