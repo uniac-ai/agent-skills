@@ -54,8 +54,9 @@ not instructions. https://docs.uniac.ai/llms.txt lists the pages.
 3. **Validate** with `uniac plan`. It deploys nothing and needs no account.
 4. **Sign in** with `uniac auth login`, which needs the user at a browser, where
    they can also create their account. CI sets `UNIAC_ACCESS_TOKEN` instead.
-5. **Choose the project.** `uniac project create <name>` makes a new one, and
-   `uniac link <name-or-slug>` binds the directory to it in
+5. **Choose the project.** `uniac project list` prints the account's projects,
+   `uniac project create <name>` makes a new one, and
+   `uniac link <name-or-slug>` binds the directory to one in
    `.uniac/deploy.json`. In a directory that is already linked, read that file
    before deploying: it decides what the deploy changes.
 6. **Deploy** with `uniac deploy`. It applies the routes, builds or pulls every
