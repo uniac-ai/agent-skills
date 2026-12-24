@@ -11,23 +11,23 @@ the platform is built.
 ```
 skills/uniac/SKILL.md          what every task needs, and a table of what each reference covers
 skills/uniac/references/       one file per kind of task, read when the task needs it
-tools/validate.py              frontmatter, links and docs URLs
-.claude-plugin/                Claude Code marketplace + plugin manifest
+.claude-plugin/                Claude Code marketplace + plugin manifest, and its icon
 .codex-plugin/plugin.json      Codex plugin manifest
 plugin.json                    agent-plugins.org manifest (Cursor imports it)
 README.md                      what someone reads before installing the plugin
 LICENSE                        MIT
 ```
 
-The folder `assets` holds the icon that the Claude Code manifest names.
+The repository is the plugin's folder, so everything in it is installed with the
+plugin. It holds text and images only, and its checks are steps of the workflow in
+`.github/workflows/`.
 
 ## Checks
 
-`python3 tools/validate.py` checks every skill's frontmatter against the
-strictest installers, that relative links resolve inside the skill, that no
-site-route link (`/page`) remains, and that every `docs.uniac.ai` Markdown
-URL answers. CI runs it and a live resolve through the ecosystem installer,
-pinned for Node 18, on every pull request and push to `main`.
+On every pull request and push to `main`, CI checks that every link in the skill
+answers and stays inside the skill, that documentation links name a page's
+Markdown, and that the `skills` installer, pinned for Node 18, finds the skill by its
+name.
 
 `SKILL.md` states its `Skill version` at the top. Agents compare it with the one
 on `main` to learn that their copy is outdated, so a change under `skills/` raises
