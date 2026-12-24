@@ -233,7 +233,7 @@ have, such as a public address.
 | `A copy of the uniac agent skill that states no version is outdated`, on stderr | The CLI prints this whichever copy you have. Yours states its version, so compare that with the newest, as above. |
 | `uniac.yaml is version …, and this CLI reads version …`, `version must be an integer`, or `field version not found` | The CLI is older than the file, and nothing was deployed. Update the CLI, and leave the file as it is. |
 | `404 Not Found` from `uniac deploy` at `push` | The CLI is older than 0.3.43. Update it. |
-| `uniac.yaml … of the older version 0.0.1`, or `version 0.0.2 has no "type: deployment"` | Nothing was deployed, and what runs is untouched. [Change the file](references/composition.md#a-file-of-version-001). An older CLI refuses the changed file, so update every place that deploys it too, CI included. |
+| `uniac.yaml … of the older version 0.0.1`, or `version 0.0.2 has no …` | Nothing was deployed, and what runs is untouched. [Change the file](references/composition.md#a-file-of-version-001). An older CLI refuses the changed file, so update every place that deploys it too, CI included. |
 | ``Add `version: 0.0.1` to …``, on stderr | The CLI is older than 0.3.52. Update it, then change the file as in the row above. |
 | `version is written x.y.z` | Nothing was deployed. Write the [version](https://docs.uniac.ai/composition/yaml.md#file-version) that the message names. |
 | Anything else in `uniac.yaml` refused | Nothing was deployed. Update the CLI, since an older one refuses newer fields, then the file. |

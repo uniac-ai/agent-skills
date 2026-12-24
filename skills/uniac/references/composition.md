@@ -98,7 +98,8 @@ In 0.0.2 it is one, `cache: {type: singleton, image: redis:7-alpine, replicas: 1
    that `from` names, `type` included. Write out what a YAML alias (`*x`) in
    them names.
 3. Delete the resources that a `from` named, and each `service` or `singleton`
-   that none named, which would otherwise run too.
+   that none named, which would otherwise run too. A file left without a
+   resource goes, with its line in `includes`.
 4. Delete `runtime` and what has no value, as the refusal from `uniac plan`
    lists by line. There, an empty variable becomes `""` and `build: ""`
    becomes `build: .`.
@@ -106,8 +107,8 @@ In 0.0.2 it is one, `cache: {type: singleton, image: redis:7-alpine, replicas: 1
    version.
 
 `uniac plan` then prints the `Artifact` digest that
-`npx -y @uniac/cli@0.3.51 plan` prints for the file as it was, and both
-deploy the same.
+`npx -y @uniac/cli@0.3.51 plan` prints for the file as it was, so run that
+before the change. Both deploy the same.
 
 ## References in `env` values
 
