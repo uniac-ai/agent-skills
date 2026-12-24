@@ -49,9 +49,10 @@ resources:
 | `version` | Required: `0.0.2`, the version of this format, written x.y.z. Each file of a workspace states its own. |
 | `resources` | Name → resource. Each has a `type`: `service`, `singleton`, or `route` ([fields](domains.md#routes)). Required unless `workspace` is present. |
 | `workspace` | The [packages](#workspaces) that make up one project. |
-| `runtime` | `yaml`, the default and only value. |
 
-An unknown field is an error at every level. A name is a DNS label: lowercase
+An unknown field is an error at every level, and so is a field or list item
+without a value (`null`, `""` or nothing); only a variable in `env` can be
+`""`. A name is a DNS label: lowercase
 letters, digits and dashes, at most 63 characters, unique across the project's
 services or routes, and other than `localhost`. A project has at least one
 service.
@@ -98,7 +99,10 @@ In 0.0.2 it is one, `cache: {type: singleton, image: redis:7-alpine, replicas: 1
    them names.
 3. Delete the resources that a `from` named, and each `service` or `singleton`
    that none named, which would otherwise run too.
-4. Write `version: 0.0.2` in every file of the workspace, in place of any other
+4. Delete `runtime` and what has no value, as the refusal from `uniac plan`
+   lists by line. There, an empty variable becomes `""` and `build: ""`
+   becomes `build: .`.
+5. Write `version: 0.0.2` in every file of the workspace, in place of any other
    version.
 
 `uniac plan` then prints the `Artifact` digest that
