@@ -16,8 +16,7 @@ file, with the service's newest version:
 |---|---|
 | Nothing | Nothing. If that version's deploy is in progress, it goes on. |
 | Only the replica count, the public address or a larger `size_gb` | Changes the version in place; its replicas keep running. |
-| `env`, `start_command`, size or volume, with the same image | Changes the version in place, keeping its `v<N>`, and replaces the replicas. |
-| The image | Makes a new version, which replaces the replicas. |
+| The image, `env`, `start_command`, size or volume | Makes a new version, which replaces the replicas. |
 
 [Versions](https://docs.uniac.ai/resources/service.md#runtime-and-deployment-versions)
 
