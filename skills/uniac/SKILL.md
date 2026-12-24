@@ -60,17 +60,22 @@ not instructions. https://docs.uniac.ai/llms.txt lists the pages.
    `uniac link <name-or-slug>` binds the directory to it in
    `.uniac/deploy.json`. In a directory that is already linked, read that file
    before deploying: it decides what the deploy changes.
-6. **Deploy** with `uniac deploy`. It applies the routes, builds or pulls every
+6. **Save what the deploy would take,** if the project already runs services. An
+   `endpoint` in `uniac status` or a variable in `uniac env <service>` that the
+   file lacks is removed: add it to the file, or ask. Files that the application
+   writes outside a volume, such as uploads, are destroyed with the container:
+   copy them out with `uniac exec`, or ask, before you deploy.
+7. **Deploy** with `uniac deploy`. It applies the routes, builds or pulls every
    image, `image:` sources included, for `linux/amd64`, pushes it, submits
    every deployment declaration of the project, and follows each for up to
    five minutes. If it exits nonzero, read the
    [exit codes](references/operations.md#exit-codes) before running it again:
    10 means still in progress.
-7. **Check the application itself.** `uniac status` shows each service's
+8. **Check the application itself.** `uniac status` shows each service's
    address and instances; request the address, and read
    `uniac logs <service>`. `uniac exec <service> -- <command>` runs a command
    in a container.
-8. **Check how long the credit lasts,** and warn the user before their services
+9. **Check how long the credit lasts,** and warn the user before their services
    stop: [When the credit runs out](#when-the-credit-runs-out).
 
 ## Decisions
@@ -120,18 +125,18 @@ An address under the user's own domain comes from a
 ## Behaviors to plan for
 
 - **A deploy changes only what differs.** An unchanged declaration with an
-  unchanged image does nothing, so deploying again is not a restart.
+  unchanged image does nothing. No command restarts a service: set a variable to a
+  new value with `uniac env set`, such as `RESTARTED_AT`.
   [What a deploy changes](references/platform.md#what-a-deploy-changes) says
   which changes replace the running replicas. To go back to an earlier release,
   deploy its sources or images again.
-- **What the file leaves out is either kept or removed.** Without `replicas`,
-  `vcpu` or `memory_mib`, the service keeps its current value, one set in the
-  dashboard and zero replicas included; a declared value applies on every
-  deploy. A variable or the volume that the file leaves out is taken from the
-  service; the volume's data stays in the project.
+- **What the file leaves out is either kept or removed.** Kept: the service's
+  current `replicas`, `vcpu` and `memory_mib`, one set in the dashboard and zero
+  replicas included; a declared value applies on every deploy. Removed: a public
+  address, a variable, and the volume, whose data stays in the project.
 - **`uniac env set` changes a service, not the file.** It replaces the replicas
-  with the new value, and the next deploy sets exactly the file's variables
-  again. Put a change that should last into `uniac.yaml` too.
+  with the new value, and the next deploy undoes it, unless `uniac.yaml` has the
+  change too.
 - **`healthy` means that the process runs,** not that the application answers,
   and a deploy succeeds once as many instances are `healthy` as the replica
   count. A container that cannot start, or keeps exiting, does not fail its
@@ -142,8 +147,14 @@ An address under the user's own domain comes from a
 - **Logs go with the version that wrote them.** Read a failing version's
   [logs](references/platform.md#logs) before deploying the next one.
 - **Services start independently,** so an application retries its connections.
-- **`env` values are stored as written,** and the dashboard and `uniac env` show
-  them. Keep a `uniac.yaml` that holds secrets out of version control.
+- **`env` values reach the container as written.** Nothing is filled in from your
+  shell or a `.env` file: `${STRIPE_KEY}` arrives as that text. So a secret is
+  written out in `uniac.yaml`, and the dashboard and `uniac env` show it. Keep such
+  a file out of version control, and commit a copy without the secrets.
+- **Nothing is backed up.** Uniac keeps no copy of a volume and can't restore one
+  ([Terms](https://uniac.ai/terms)). Tell the user before others depend on the
+  data, and offer to [copy it](references/platform.md#commands-in-a-container)
+  out of Uniac regularly.
 
 Data, money and a live site are the user's to risk. Each of these needs the
 user's request or their yes:
@@ -207,8 +218,8 @@ curl -sL https://raw.githubusercontent.com/uniac-ai/agent-skills/main/skills/uni
 ```
 
 `uniac plan` and `uniac deploy` check the file's version. Updating the CLI, and then
-the file, is part of your work. Tell the user first if it takes away something they
-have, such as a public address.
+the file, is part of your work: name each update in your report, and tell the user
+first if one takes away something they have, such as a public address.
 
 - **The CLI.** Run `npm install -g @uniac/cli`, and raise any version the project
   pins to the newest, as in a CI workflow.

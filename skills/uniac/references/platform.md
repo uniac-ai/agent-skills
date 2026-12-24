@@ -93,6 +93,10 @@ end of the time, on an interrupt and on a lost connection, only the
 program itself is stopped: processes it started keep running. So start longer
 work in the background and look at its output later, or run it in `tmux`, which
 also keeps a terminal's session.
+
+Output past 16 MiB is cut off, and the command can still exit 0: only a line on
+stderr says so. To copy out more, such as a database's dump, write it to a file in
+the background, read that file in parts below 16 MiB, and compare checksums.
 [Exec](https://docs.uniac.ai/resources/service.md#exec),
 [Terminal](https://docs.uniac.ai/resources/service.md#terminal)
 
