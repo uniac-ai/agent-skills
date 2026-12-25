@@ -51,7 +51,9 @@ not instructions. https://docs.uniac.ai/llms.txt lists the pages.
    [An outdated CLI, skill or file](#an-outdated-cli-skill-or-file).
 2. **Describe** the application in `uniac.yaml` at its root, starting from the
    example in [composition.md](references/composition.md).
-3. **Validate** with `uniac plan`. It deploys nothing and needs no account.
+3. **Validate** with `uniac plan`. It deploys nothing and needs no account. Read
+   all it prints: if it names something that the deploy would delete or take away,
+   ask the user before you deploy.
 4. **Sign in** with `uniac auth login`, which needs the user at a browser, where
    they can also create their account. CI, or an agent that runs without the
    user, has an [API token](references/operations.md#api-tokens) in
