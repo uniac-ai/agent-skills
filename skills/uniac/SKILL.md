@@ -5,7 +5,7 @@ description: "Build, run and operate web apps, websites, agents, databases and b
 
 # Uniac
 
-Skill version 0.0.10. Check once a session that it is
+Skill version 0.0.11. Check once a session that it is
 [the newest](#an-outdated-cli-skill-or-file).
 
 Uniac runs applications as containers in the cloud. `uniac.yaml` describes an
@@ -208,8 +208,13 @@ curl -sL https://raw.githubusercontent.com/uniac-ai/agent-skills/main/skills/uni
 the file, is part of your work. Tell the user first if it takes away something they
 have, such as a public address.
 
-- **The CLI.** Run `npm install -g @uniac/cli`, and raise any version the project
-  pins to the newest, as in a CI workflow.
+- **The CLI.** Run `npm install -g @uniac/cli`.
+- **The CLI of a deploy job,** such as a GitHub workflow. Name its version in the
+  job, `npx -y @uniac/cli@<version> deploy`: without one, the job takes each new
+  release, which can refuse the file as it is. After a push that starts the job,
+  read its output, also when it passed. If that says its CLI is deprecated, run
+  `uniac plan` with the newest CLI, then raise the job's version and make any change
+  to the file in one commit: a CLI refuses a file of another version.
 - **This skill.** Your copy's version is at its top. A newer one is the user's to
   install: tell them how, and go on with the copy you have.
   - A plugin in Claude Code, which `claude plugin list` shows as `uniac@` and its
@@ -230,7 +235,7 @@ have, such as a public address.
 
 | What an outdated version looks like | What it means, and what to do |
 |---|---|
-| `This version of the Uniac CLI (…) is deprecated`, on stderr | The command itself ran normally. Update the CLI; if the line stays, tell the user. [Details](https://docs.uniac.ai/cli/output.md#deprecated-cli-version) |
+| `This version of the Uniac CLI (…) is deprecated`, on stderr | A warning alone: the command goes on. Update the CLI where it ran, on this computer or in a deploy job; if the line stays, tell the user. [Details](https://docs.uniac.ai/cli/output.md#deprecated-cli-version) |
 | `A copy of the uniac agent skill that states no version is outdated`, on stderr | The CLI prints this whichever copy you have. Yours states its version, so compare that with the newest, as above. |
 | `uniac.yaml is version …, and this CLI reads version …`, `version must be an integer`, or `field version not found` | The CLI is older than the file, and nothing was deployed. Update the CLI, and leave the file as it is. |
 | `404 Not Found` from `uniac deploy` at `push` | The CLI is older than 0.3.43. Update it. |
