@@ -7,7 +7,8 @@ contracts: [Uniac CLI](https://docs.uniac.ai/cli/overview.md),
 
 Contents: [commands](#commands),
 [which project a command acts on](#which-project-a-command-acts-on),
-[credentials](#credentials), [deploying](#deploying), [deleting](#deleting),
+[credentials](#credentials), [API tokens](#api-tokens),
+[deploying](#deploying), [deleting](#deleting),
 [reading `uniac status`](#reading-uniac-status), [exit codes](#exit-codes).
 
 ## Commands
@@ -31,6 +32,7 @@ Contents: [commands](#commands),
 | `uniac service delete`, `volume delete`, `project delete` | [Deleting](#deleting). |
 | `uniac domain …`, `route …`, `approval list` | [Domains, routes and DNS records](domains.md). |
 | `uniac auth login`, `status`, `token`, `logout` | [Credentials](#credentials). |
+| `uniac token create`, `list`, `delete` | [API tokens](#api-tokens). |
 
 ## Which project a command acts on
 
@@ -45,8 +47,8 @@ it. The project they act on is then:
    saved. Without a terminal, link first: `uniac project list` prints the names
    and slugs.
 
-`project`, `usage`, `domain` and `approval` act on the account and work from any
-directory. `UNIAC_PLATFORM_URL` selects another platform than
+`project`, `usage`, `domain`, `approval` and `token` act on the account and work
+from any directory. `UNIAC_PLATFORM_URL` selects another platform than
 `https://api.uniac.ai`.
 
 ## Credentials
@@ -54,10 +56,37 @@ directory. `UNIAC_PLATFORM_URL` selects another platform than
 `uniac auth login` stores a session for the platform in `~/.uniac/auth.json`.
 It prints a link for the user to open and waits five minutes; `--no-browser`
 only prints the link. `UNIAC_ACCESS_TOKEN` is used first when it is set.
-`uniac auth status` says when the session expires and whether the platform
-accepts it; an expired one needs a new login. `uniac auth token` prints the
-token itself, so keep its output out of logs. After `uniac auth logout`, tokens
-already issued stay valid until they expire.
+`uniac auth status` says when the token in it and the session end, and whether
+the platform accepts each; an expired session needs a new login.
+`uniac auth token` prints the credential itself, so keep its output out of logs.
+After `uniac auth logout`, a login's token stays valid until it expires.
+
+## API tokens
+
+An [API token](https://docs.uniac.ai/cli/authentication.md#api-tokens) in
+`UNIAC_ACCESS_TOKEN` signs in CI, or an agent that runs without the user, with CLI
+0.3.52 or later. It acts for the whole account, on every project, until it ends or
+is deleted. With `UNIAC_PROJECT_URL` naming the project, a deploy needs neither
+login nor link.
+
+- **Create it once for each place that uses it, and name it after that place.**
+  Every run there uses the same token. `uniac token list` prints each one's name,
+  when it ends and what created it.
+- **Never print it.** `uniac token create <name>` writes the token alone to stdout,
+  once. Left there, it lands in your transcript, so hand it on in the same
+  command, and only if `create` succeeded:
+  `token=$(uniac token create ci) && echo "$token" | gh secret set UNIAC_ACCESS_TOKEN`.
+  A plain pipe from `create` stores an empty secret when `create` fails. Uniac
+  keeps no copy: delete a lost token and create another.
+- **It lasts 90 days.** `--expires 30d` gives another number of days, and
+  `--expires never` no end.
+- **Some things it leaves to the user:** `uniac domain auto-renew`, which takes a
+  login or the dashboard; and, as with a login, approving a purchase and changing
+  billing or payments, in the dashboard.
+- **Delete one that leaked or has no more use** with
+  `uniac token delete <name-or-id>`, and `--silent` without a terminal. It stops
+  working at once; a log or a terminal that it already has open can last a while
+  longer. The tokens it created stay until they are deleted too.
 
 ## Deploying
 
@@ -117,7 +146,7 @@ A missing row means that the fact was not read, not that it is absent.
 | Code | Meaning, and what to do |
 |---|---|
 | 2 `usage` | Wrong invocation, or a delete that was not confirmed. Nothing happened. |
-| 3 `auth` | No valid session. The user runs `uniac auth login`. |
+| 3 `auth` | No valid credential. The user runs `uniac auth login`. An API token that is refused is unknown, deleted or past its end: set another in `UNIAC_ACCESS_TOKEN`. |
 | 4 `not_linked` | No project bound, or it no longer matches. Link it. |
 | 5 `manifest` | `uniac.yaml` is invalid, or a build directory or Dockerfile is missing. `uniac plan` shows the same and exits 1. |
 | 6 `build` | Docker is not running, or a pull or build failed. |
