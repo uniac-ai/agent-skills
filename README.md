@@ -56,16 +56,17 @@ nothing in it runs by itself. The skill has your agent do the following.
   them. Your dashboard shows the variables as they are written.
 - **Keep files on your machine**: the command stores your sign-in in
   `~/.uniac/auth.json` and a record of each deployment in `~/.uniac/store`. When
-  `UNIAC_ACCESS_TOKEN` is set, it signs in to Uniac with that instead.
+  `UNIAC_ACCESS_TOKEN` is set, it signs in to Uniac with that instead. Your agent
+  copies files and data out of your containers when a deployment would lose them or
+  you want a copy.
 - **Create API tokens for your account**, when CI deploys your application or an
   agent works without you. A token acts for your whole account until it is deleted
   or ends, after 90 days unless your agent sets another time or none. Your agent
   stores it where it is used, such as your GitHub repository's secrets, and deletes
   it when it leaks or is no longer needed.
 - **Read your Uniac account** through the command: the state, logs and variables of
-  your services, files and data it copies out of your containers, and, once a
-  session, what the services cost and the credit left. It tells you when the credit
-  would run out within 14 days.
+  your services, and, once a session, what they cost and the credit left. It tells
+  you when the credit would run out within 14 days.
 - **Write files in your project**: `uniac.yaml`, which describes the application,
   `.uniac/deploy.json`, which names the project it deploys to, a Dockerfile where
   one is missing, the version of the command wherever your project names it, CI
