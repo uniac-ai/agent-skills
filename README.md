@@ -61,6 +61,8 @@ your agent do the following.
 - **Read your Uniac account** through the command: the state, logs and variables of
   your services, and, once a session, what they cost and the credit left. It tells
   you when the credit would run out within 14 days.
+- **Read the output of a job that deploys your application**, such as a GitHub
+  workflow, after it pushes a change that starts one.
 - **Write files in your project**: `uniac.yaml`, which describes the application,
   `.uniac/deploy.json`, which names the project it deploys to, a Dockerfile where
   one is missing, the version of the command wherever your project names it, CI
