@@ -43,7 +43,8 @@ A name that is `taken`, `premium` or under a `trademark_claim` cannot be bought.
 
 A bought domain renews each year, at the registrar's price then, from 30 days
 before it expires. To let it go, ask the user, then run
-`uniac domain auto-renew <name> off`: it stays `active` until it expires. At
+`uniac domain auto-renew <name> off`: it stays `active` until it expires. The
+command takes a login, not an [API token](operations.md#api-tokens). At
 https://uniac.ai/domains, the user can turn renewal off and on and retry a
 purchase.
 
@@ -118,9 +119,10 @@ The list also has a route for each
 ## The edge's cache
 
 A route's hostnames on the account's domains have a cache in front of the
-service. It keeps a response only when the response's headers give it a
-lifetime: `CDN-Cache-Control`, for the edge alone, else `Cache-Control` with
-`s-maxage` or `max-age`, else `Expires`. It keeps none with `no-store`,
+service; an `http` public endpoint's address has none. The cache keeps a
+response only when the response's headers give it a lifetime:
+`CDN-Cache-Control`, for the edge alone, else `Cache-Control` with `s-maxage`
+or `max-age`, else `Expires`. It keeps none with `no-store`,
 `no-cache`, `private`, `Set-Cookie` or `Vary: *`. For a request with a cookie or
 an `Authorization` header, it uses only responses marked `public`, `s-maxage` or
 `CDN-Cache-Control`, so never mark a personal page that way. `x-cache: HIT` or

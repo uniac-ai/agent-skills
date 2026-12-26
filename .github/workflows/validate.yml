@@ -9,12 +9,26 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Test the validator
-        run: python3 -B -m unittest discover -s tools -p 'test_*.py'
-      - name: Validate frontmatter, versions, links and docs URLs
+      - name: The skill states a version, and a changed skill a higher one
         run: |
-          if [ -n "$GITHUB_BASE_REF" ]; then git fetch --depth=1 origin "$GITHUB_BASE_REF"; fi
-          python3 -B tools/validate.py ${GITHUB_BASE_REF:+--base FETCH_HEAD}
+          version() { git show "$1:skills/uniac/SKILL.md" | grep -om1 '^Skill version [0-9]*\.[0-9]*\.[0-9]*'; }
+          new=$(version HEAD)
+          if [ -n "$GITHUB_BASE_REF" ]; then
+            git fetch --depth=1 origin "$GITHUB_BASE_REF"
+            if ! git diff --quiet FETCH_HEAD HEAD -- skills; then
+              old=$(version FETCH_HEAD)
+              echo "main: $old, here: $new"
+              [ "$new" != "$old" ]
+              [ "$(printf '%s\n' "$old" "$new" | sort -V | tail -1)" = "$new" ]
+            fi
+          fi
+      - name: Every link in the skill answers, from a copy as an agent installs it
+        run: |
+          cp -R skills/uniac "$RUNNER_TEMP/uniac"
+          npx -y markdown-link-check@3.15.0 -q "$RUNNER_TEMP/uniac"
+      - name: Documentation links name the page's Markdown
+        run: |
+          ! grep -rnoE '\]\(https://docs\.uniac\.ai/[^)#]*' skills | grep -vE '\.(md|txt)$'
       - uses: actions/setup-node@v4
         with:
           node-version: '18'
