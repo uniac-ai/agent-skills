@@ -43,9 +43,8 @@ you to sign in. What you run is paid from the account's credit
 
 ## What your agent does with it
 
-The plugin is text for your agent to read: it has no hooks or servers, and nothing
-in it runs by itself. The scripts in `tools` check this repository. The skill has
-your agent do the following.
+The plugin is text for your agent to read: it has no hooks, servers or scripts, and
+nothing in it runs by itself. The skill has your agent do the following.
 
 - **Run the `uniac` command**, a compiled program from the npm package
   [`@uniac/cli`](https://www.npmjs.com/package/@uniac/cli), which it installs and
@@ -57,7 +56,14 @@ your agent do the following.
   them. Your dashboard shows the variables as they are written.
 - **Keep files on your machine**: the command stores your sign-in in
   `~/.uniac/auth.json` and a record of each deployment in `~/.uniac/store`. When
-  `UNIAC_ACCESS_TOKEN` is set, it signs in to Uniac with that instead.
+  `UNIAC_ACCESS_TOKEN` is set, it signs in to Uniac with that instead. Your agent
+  copies files and data out of your containers when a deployment would lose them or
+  you want a copy.
+- **Create API tokens for your account**, when CI deploys your application or an
+  agent works without you. A token acts for your whole account until it is deleted
+  or ends, after 90 days unless your agent sets another time or none. Your agent
+  stores it where it is used, such as your GitHub repository's secrets, and deletes
+  it when it leaks or is no longer needed.
 - **Read your Uniac account** through the command: the state, logs and variables of
   your services, and, once a session, what they cost and the credit left. It tells
   you when the credit would run out within 14 days.
@@ -73,11 +79,12 @@ your agent do the following.
   searches the forum at community.uniac.ai, and it posts there only if you
   connected it to the forum with your account.
 - **Ask you first**, unless you requested it, before it runs a command that deletes a
-  service, a volume, a project or a domain, turns off a domain's renewal, or changes
-  a DNS record you already have. It tells you before a deployment that takes away a
-  public address. Before it buys a domain it always asks, and nothing is
-  charged until you approve the purchase at uniac.ai/approvals. Credit and
-  subscriptions are bought on the website, by you.
+  service, a volume, a route, a project or a domain, turns off a domain's renewal, or
+  changes a DNS record you already have. What a deployment would take away, such as a
+  public address, a variable or files written outside a volume, it keeps or asks you
+  about. Before it buys a domain it always asks. Your card is charged once you
+  approve the purchase at uniac.ai/approvals, and again each year until the renewal
+  is turned off. Credit and subscriptions are bought on the website, by you.
 
 ## Help
 
