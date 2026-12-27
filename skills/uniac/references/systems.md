@@ -160,12 +160,15 @@ and its start command, listening on `0.0.0.0`.
 3. **Move the data** when the user says so. Try it once while the old one still serves, which
    shows how long it takes. Then stop what writes to the old database, and let the new one,
    still empty, fetch it from there. The new Postgres is of the same version or a newer one,
-   and its volume has room for the data and a compressed copy:
+   and its volume has room for the data and a compressed copy. The old address, password and
+   all, comes from a variable of your shell:
    ```sh
-   uniac exec db -- sh -c '(cd /var/lib/postgresql/data && pg_dump "<old address>" -Fc -f old.dump && pg_restore -U postgres -d postgres -e --no-owner old.dump; echo "exit $?") > /tmp/copy.log 2>&1 &'
+   printf %s "$OLD_DATABASE_URL" | uniac exec -i db -- sh -c 'cat > /tmp/old'
+   uniac exec db -- sh -c '(cd /var/lib/postgresql/data && pg_dump "$(cat /tmp/old)" -Fc -f old.dump && pg_restore -U postgres -d postgres -e --no-owner --no-acl old.dump; echo "exit $?") > /tmp/copy.log 2>&1 &'
    uniac exec db -- tail -3 /tmp/copy.log      # until its last line is `exit 0`
    ```
-   Compare the number of rows on both sides before you go on, and remove `old.dump`.
+   Everything in it then belongs to `postgres`. Compare the number of rows on both sides
+   before you go on, and remove `old.dump` and `/tmp/old`.
 4. **Move the domain last,** as [a live site](domains.md#a-name-that-the-user-has) does.
 5. **Keep the old host** until the user has seen the new one work, and says that it can go.
 
