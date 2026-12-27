@@ -1,10 +1,9 @@
 # Uniac
 
 Deploy, host and run web apps, websites, agents, databases and background workers on
-[Uniac](https://uniac.ai), the cloud platform for AI agents. This plugin holds
-one skill, `uniac`, which gives your coding agent an expert's working knowledge
-of the platform: it describes your application, deploys it, checks that it
-answers, and finds out why when it doesn't.
+[Uniac](https://uniac.ai), the cloud platform for AI agents. This plugin's one skill,
+`uniac`, tells your coding agent how the platform behaves, so that it can describe
+your application, deploy it, check that it answers, and find out why when it doesn't.
 
 ## What to ask for
 
@@ -48,45 +47,33 @@ nothing in it runs by itself. The skill has your agent do the following.
 
 - **Run the `uniac` command**, a compiled program from the npm package
   [`@uniac/cli`](https://www.npmjs.com/package/@uniac/cli), which it installs and
-  keeps up to date without asking. The command sends Uniac your application's
-  images, which it builds with Docker or pulls with your Docker logins; what your
-  `uniac.yaml` says, environment variables and any passwords in them included; the
-  projects, variables, domains and DNS records your agent sets up; the domain names
-  it looks up; and the commands it runs in your containers, with any input it gives
-  them. Your dashboard shows the variables as they are written.
+  updates without asking. The command sends Uniac your application's images, built
+  with Docker or pulled with your Docker logins; your `uniac.yaml`, with the
+  variables and passwords in it, which your dashboard shows as they are written; the
+  projects, domains and DNS records your agent sets up; the domain names it looks up;
+  and the commands it runs in your containers, with their input, such as the address
+  and password of a database you move to Uniac.
 - **Keep files on your machine**: the command stores your sign-in in
-  `~/.uniac/auth.json` and a record of each deployment in `~/.uniac/store`. When
-  `UNIAC_ACCESS_TOKEN` is set, it signs in to Uniac with that instead. Your agent
-  copies files and data out of your containers when a deployment would lose them or
-  you want a copy.
-- **Create API tokens for your account**, when CI deploys your application or an
-  agent works without you. A token acts for your whole account until it is deleted
-  or ends, after 90 days unless your agent sets another time or none. Your agent
-  stores it where it is used, such as your GitHub repository's secrets, and deletes
-  it when it leaks or is no longer needed.
-- **Read your Uniac account** through the command: the state, logs and variables of
-  your services, and, once a session, what they cost and the credit left. It tells
-  you when the credit would run out within 14 days.
-- **Read the output of a job that deploys your application**, such as a GitHub
-  workflow, after it pushes a change that starts one.
-- **Write files in your project**: `uniac.yaml`, which describes the application,
-  `.uniac/deploy.json`, which names the project it deploys to, a Dockerfile where
-  one is missing, the version of the command wherever your project names it, CI
-  included, and the changes to your code that a fix you asked for needs.
-- **Publish DNS records at your DNS provider**, if you gave it access, when you add a
-  domain you own to Uniac.
-- **Read public pages**: the documentation at docs.uniac.ai, the prices at
-  uniac.ai, npm for the newest version of the command, and this repository for the
-  newest version of the skill. When the documentation doesn't settle a failure, it
-  searches the forum at community.uniac.ai, and it posts there only if you
-  connected it to the forum with your account.
-- **Ask you first**, unless you requested it, before it runs a command that deletes a
-  service, a volume, a route, a project or a domain, turns off a domain's renewal, or
-  changes a DNS record you already have. What a deployment would take away, such as a
-  public address, a variable or files written outside a volume, it keeps or asks you
-  about. Before it buys a domain it always asks. Your card is charged once you
-  approve the purchase at uniac.ai/approvals, and again each year until the renewal
-  is turned off. Credit and subscriptions are bought on the website, by you.
+  `~/.uniac/auth.json` and a record of each deployment in `~/.uniac/store`.
+- **Create an API token** when CI deploys your application or an agent works without
+  you. It acts for your whole account, and your agent stores it where it is used, such
+  as your GitHub repository's secrets.
+- **Read your Uniac account**: the state, logs and variables of your services, the
+  files and data in their containers, what they cost, and the credit left, to tell
+  you how long it lasts.
+- **Write files in your project**: `uniac.yaml`, which describes the application and
+  stays out of version control, a copy of it without the secrets,
+  `.uniac/deploy.json`, which names the project, and what your request needs, such as
+  a Dockerfile, a CI job or a fix in your code.
+- **Set DNS records at your provider**, if you gave it access, for a domain you own.
+- **Read public pages**: the documentation, the prices, and the newest versions of the
+  command on npm and of the skill in this repository.
+- **Ask you first** before it deletes something with `uniac`, enlarges a volume, buys
+  a domain, ends a domain's renewal or changes a DNS record you have, and before a
+  deployment takes away an address, a variable, a volume or files outside one. A
+  domain charges your card once you approve it at uniac.ai/notifications, and again
+  each year until its renewal is turned off. Only you, on the website, buy credit,
+  subscribe, or turn on auto-reload, which then buys credit by itself.
 
 ## Help
 
