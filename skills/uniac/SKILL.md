@@ -49,7 +49,7 @@ account
 | **Account** | Signs in, pays, and holds the rest. | The user signs up. | — |
 | **Project** | One running system. Its name is unique in the account; Uniac adds a **slug**, such as `a1b2c3`. | `uniac project create` | `uniac project delete`, with all that is in it, volumes too |
 | **Service** | One part of the system: an image that runs with a command, variables and a size. **Its name is its identity**, and its host name inside the project. Under another name it is another service, beside the old one. `type: service` runs up to 4 equal containers. `type: singleton` runs at most one, and alone can have a volume. The type stays. | A deploy whose file has it. | `uniac service delete`, not its absence from the file |
-| **Version** | `v7`: one exact image, command, set of variables, size and volume of a service. While the containers of a new one start, those of the one before still answer. | A deploy, or a change in the dashboard, that changes one of these. Then new containers replace the old. | The next version |
+| **Version** | `v7`: one exact image, command, set of variables, size and volume of a service. With `type: service`, the containers of the one before answer until the new ones have started. | A deploy, or a change in the dashboard, that changes one of these. Then new containers replace the old. | The next version |
 | **Replica, instance** | A replica is one of a service's equal containers. `uniac status` lists each as an instance, known by a key. | A version starts its own; `replicas` adds or removes some and leaves the others running. | The next version, or a lower `replicas` |
 | **Volume** | A disk of one singleton, named `<service>.<volume>`, such as `db.data`. | A deploy whose file has it. A larger `size_gb` grows it while the service runs; nothing shrinks it. | `uniac volume delete`. Without its service, it stays with its data. |
 | **Public port** | An address that Uniac picks for a service: an `https` one for `type: http`, a host and port for `type: tcp`. | An entry in the service's `public_ports`, and nothing else. It stays while the entry does, also when the port number changes. | A deploy without the entry. A later entry gets another address. |
@@ -191,9 +191,17 @@ Docker. `uniac <command> -h` lists a command's flags.
 | `uniac route list` | Each route's host names, and whether they are served. |
 | `uniac usage` (account) | What this month cost by project, and the credit left. `--month 2026-11` and `--project <name>` choose. |
 
-In `uniac status`, `web  v7` names the newest version. **While the service is `deploying`, v7
-is still on its way:** a `healthy` instance that started before the deploy is of v6, and
-answers until one of v7 has started.
+A service during a deploy, in `uniac status`:
+
+```text
+service      web  v7                               # the newest version, still on its way
+  status     deploying (1/1)                       # one container runs, of one that should
+  instance   5b1e0f8c-3d2a-4c47-9e61-2f8d7a90c3b4 healthy, started 2026-12-20T09:12:40Z
+                                                   # from before the deploy: of v6, and answers
+  instance   9d02a7b1-6c4e-4f0b-8a35-71d0c2e9b846 starting: no node has room for it
+                                                   # of v7; once it runs, the other one stops
+  endpoint   http  https://web-k3x9.uniac.app → :3000
+```
 
 **Work inside a container**
 
@@ -293,15 +301,19 @@ and link that one. The user's own domain comes last: `uniac domain add` or `buy`
   change while the containers run, and a smaller `size_gb` changes nothing. Anything else
   replaces them. To restart a service, change a variable of it; to go back, deploy the
   earlier code again.
-- **A `singleton` is down while it is replaced.** A `service` starts its new containers
-  beside the old ones and stops those as soon as the new `start_command` has begun, ready
-  to answer or not. So both versions use the same data for a while, and a migration in
-  `start_command` takes the service down until it ends. Run it before the deploy instead,
-  in a way that the old code still works with.
+- **A `singleton` is down while it is replaced,** since its old container stops before the
+  new one starts. If the new one can't run, it stays down until a deploy brings one that
+  can. So be sure that a database's new image reads the data that is there.
+- **A `service` starts its new containers beside the old ones,** and stops those as soon as
+  the new `start_command` has begun, ready to answer or not. So both versions use the same
+  data for a while, and a migration in `start_command` takes the service down until it
+  ends. Run it before the deploy instead, in a way that the old code still works with.
 - **`healthy`, and exit code 0, mean that a process runs.** Only a request to its address
   shows that the application answers.
 - **`uniac plan` doesn't know what is in a container.** It names a volume that a service
-  loses, but not the files that go with the containers it replaces.
+  loses, but not the files that go with the containers it replaces. So look in the code
+  for what the application writes outside its volume, uploads for example, and before the
+  deploy, copy out with `uniac exec` what the user needs of it, or ask.
 
 ### Inside a container
 
@@ -329,9 +341,10 @@ Data, money and a live site are the user's. Ask, and say what can't be undone, b
 
 - **a `delete` command.** `uniac service delete` keeps the volume; `uniac volume delete` and
   `uniac project delete` destroy it. None ends the subscription or a domain's renewal.
-- **a deploy that takes something away,** as `uniac plan` lists it. `--destructive` does so
-  with every service and most routes that the file lacks, without a question when no person
-  is at the terminal, so no job runs it where another repository deploys too.
+- **a deploy that takes something away:** what `uniac plan` lists, and files that only a
+  replaced container has. `--destructive` also deletes every service and most routes that
+  the file lacks, without a question when no person is at the terminal, so no job runs it
+  where another repository deploys too.
 - **a public port for a database,** which opens it to the internet.
 - **a larger volume,** since nothing shrinks it.
 - **a domain.** It is charged now and every year, and Uniac is the registrant: get a yes to

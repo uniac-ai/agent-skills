@@ -47,22 +47,23 @@ place of the one under way and carries on what that had left.
 
 ## `uniac status`
 
-```text
-service      api  v8
-  status     deploying (1/1)
-  size       1 vCPU, 512 MiB
-  instance   5b1e0f8c-3d2a-4c47-9e61-2f8d7a90c3b4 healthy, started 2026-12-20T09:12:40Z
-  instance   9d02a7b1-6c4e-4f0b-8a35-71d0c2e9b846 starting: no node has room for it
-  endpoint   http  https://api-k3x9.uniac.app → :8080
-  volume     api.data at /data
+[A service during a deploy](../SKILL.md#the-cli) has old and new instances side by side. A
+singleton with a volume:
 
-volume   api.data
+```text
+service     db  v2
+  status    running (1/1)
+  kind      singleton
+  size      1 vCPU, 1024 MiB
+  instance  1c9a4f77-8e2b-4b0f-9a3e-6d5c7b8a9f01 healthy, started 2026-12-02T11:00:03Z
+  volume    db.data at /var/lib/postgresql/data
+
+volume   db.data
   size   10GiB, growing to 20GiB since 2026-12-27T08:01:10Z
-  state  bound to api
+  state  bound to db
 ```
 
-- **`(1/1)`** is how many containers run, of how many should. Here the one of `v8` still
-  waits, so the healthy one is of the version before.
+- **`(1/1)`** is how many containers run, of how many should.
 - **`endpoint`** is the address, then the port that the application listens on. An address of
   `tcp` is as open to the internet as one of `http`.
 - **`hold`** is a reason of the account's, not the application's, why nothing runs:
@@ -142,8 +143,9 @@ or change payments: those are for a person in the dashboard.
   ```
 - **One for each place that uses it,** named after it, so that one can be deleted alone.
 - **It ends after 90 days,** or as `--expires 30d` or `--expires never` says.
-- **One that leaked** is deleted with `uniac token delete <name> --silent`, and stops at once.
-  The tokens that it created stay: `uniac token list` shows what created each.
+- **One that leaked, or has no more use,** goes with `uniac token delete <name> --silent`,
+  and stops at once. The tokens that it created stay: `uniac token list` shows what created
+  each.
 
 ## Deploys from CI
 
