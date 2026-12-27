@@ -40,9 +40,9 @@ how far each change is:
 | State of a change | Meaning |
 |---|---|
 | `completed` | Done. |
-| `in progress` | Being carried out. |
+| `in progress` | Being carried out. A container has 5 minutes to pass its `health_check`. |
 | `pending, waits for service db` | A service waits for those that its `env` refers to, and a route for its service. |
-| `blocked: <reason>` | It can't go on. When the container keeps exiting, deploy a fix. Otherwise the platform tries again. |
+| `blocked: <reason>` | It can't go on. When the container keeps exiting or doesn't pass its `health_check`, deploy a fix. Otherwise the platform tries again. |
 
 A project has one deployment at a time. A newer one, from another repository too, takes the
 place of the one under way and carries on what that had left.
@@ -65,7 +65,7 @@ volume   db.data
   state  bound to db
 ```
 
-- **`(1/1)`** is how many containers run, of how many should.
+- **`(1/1)`** is how many containers run, `healthy` or not, of how many should.
 - **`endpoint`** is the address, then the port that the application listens on. It is
   open to the whole internet, one of `tcp` too, unless `uniac route list` says `private`.
 - **`hold`** is a reason of the account's, not the application's, why nothing runs:
@@ -76,12 +76,18 @@ volume   db.data
 
 | Instance | Meaning |
 |---|---|
-| `starting` | The container starts, or waits. `no node has room for it` waits for a machine with its `memory_mib` free: ask for less, or for fewer replicas. |
-| `healthy` | Its process runs, and it gets new connections. |
-| `unhealthy` | Its process ended, and is started again after a wait of up to 2 minutes. |
+| `starting` | The container starts, or waits. `waiting for the health check` is one that hasn't passed yet. `no node has room for it` waits for a machine with its `memory_mib` free: ask for less, or for fewer replicas. |
+| `healthy` | Its process runs and passes its `health_check`, if it has one, and it gets new connections. |
+| `unhealthy` | Its process ended, and is started again after a wait of up to 2 minutes. Or it `does not pass the health check`. |
 | `failed` | It ended or couldn't start five times in a row. The platform tries again after up to 5 minutes. |
 | `terminating` | It is being stopped, as the old ones are during a deploy. |
 | `unknown` | The platform can't see it now. Look again later. |
+
+A `health_check` is asked every second until it first passes, then every 10 seconds. From
+then on, 3 failures in a row keep new connections away until it passes again, and 6 start
+the container again. One that hasn't passed 5 minutes after its start is started again too,
+over and over, and charged like any other. `uniac exec` works in it meanwhile. These numbers
+are fixed.
 
 ## Logs
 
@@ -154,7 +160,7 @@ or change payments: those are for a person in the dashboard.
 The job needs Docker, the token, and the project's slug. This is a step of a GitHub workflow:
 
 ```yaml
-- run: npx -y @uniac/cli@0.3.55 deploy
+- run: npx -y @uniac/cli@0.3.56 deploy
   env:
     UNIAC_ACCESS_TOKEN: ${{ secrets.UNIAC_ACCESS_TOKEN }}
     UNIAC_PROJECT_URL: "a1b2c3"

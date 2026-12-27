@@ -19,21 +19,26 @@ resources:
     type: service
     build: ./web
     env: {API_URL: "http://api:8000"}
+    health_check: {http: {path: /health, port: 3000}}
     replicas: 2
     public_ports: [{port: 3000, type: http}]
-  api: &api
+  api:
     type: service
     build: ./api
+    health_check: {http: {path: /health, port: 8000}}
     env: &settings
       DATABASE_URL: "postgres://postgres:${{db.POSTGRES_PASSWORD}}@db:5432/postgres"
       REDIS_URL: "redis://queue:6379"
   worker:
-    <<: *api
+    type: service
+    build: ./api
+    env: *settings
     start_command: python worker.py
     replicas: 3
   clock:
-    <<: *api
     type: singleton
+    build: ./api
+    env: *settings
     start_command: python clock.py
   db:
     type: singleton
@@ -50,8 +55,9 @@ resources:
     volumes: [{name: data, size_gb: 1, mount_path: /data}]
 ```
 
-- `worker` and `clock` are the API's image with other programs. `<<: *api` takes every
-  field of `api` that they don't state themselves, a public port and a replica count too.
+- `worker` and `clock` are the API's image with other programs, and `env: *settings` gives
+  them its variables. YAML's `<<: *api` would give them every other field of `api` too, its
+  `health_check` included, which can't be left out again.
 - `clock.py` stays running, and starts each job when it is due. `type: singleton` keeps a
   second one from doing the same.
 - `queue` writes its data to its volume, since Redis otherwise keeps it in memory alone.
@@ -143,7 +149,8 @@ served in only one project: give staging another, or its `uniac.app` address.
 | a named volume | an entry of `volumes`, with a size |
 | a folder of the computer, such as `./conf:/etc/app` | `COPY` it into the image |
 | a volume that several services share | one of them holds it, and the others call that one |
-| `depends_on`, `healthcheck` | nothing: the application tries its connections again |
+| `healthcheck` | `health_check`, with the path and the port that it asks for over HTTP; nothing for any other command. An image's own `HEALTHCHECK` isn't used either |
+| `depends_on` | nothing: the application tries its connections again |
 | `restart` | nothing: Uniac starts a process again when it ends |
 | `deploy.replicas`, `mem_limit` | `replicas`, `memory_mib` |
 
@@ -179,8 +186,10 @@ and its start command, listening on `0.0.0.0`.
 - **`build`** is a folder, or `{root, context, dockerfile, target}`: `root` is relative to the
   file and stays below it; `context` (default: the root) and `dockerfile` (default:
   `Dockerfile`) are relative to `root` and stay below it. Images are for `linux/amd64`.
-- **`start_command`** is split as a shell would, and run without one: `sh -c '…'` for a pipe or
-  a variable.
+- **`start_command`** has at most 1,024 characters. It is split as a shell would, and run
+  without one: `sh -c '…'` for a pipe or a variable.
+- **`health_check`** needs both its path and its port, which can be any port that the
+  application listens on, public or not.
 - **`env`** takes 64 variables of 4,096 characters each. `${{db.VAR}}` names a variable that
   `db` declares, `${{db.host}}` its name, and `${{self.VAR}}` one of the service itself.
 - **A volume** has 1 to 4,096 GiB, and a mount path other than `/`. A new one holds

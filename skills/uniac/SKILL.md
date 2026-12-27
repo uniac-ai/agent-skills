@@ -5,7 +5,7 @@ description: "Build, run and operate web apps, websites, agents, databases and b
 
 # Uniac
 
-Skill version 0.0.19.
+Skill version 0.0.20.
 
 ## What Uniac does
 
@@ -20,8 +20,8 @@ it, stays with the application and its user:
 
 | Uniac's part | The application's or the user's part |
 |---|---|
-| Run as many containers of each service as you set, and start one again when its process ends | Decide how many, and how much memory each may use |
-| Know whether a container's process runs | Know whether the application answers, and act when it doesn't |
+| Run as many containers of each service as you set, and start one again when its process ends or its `health_check` keeps failing | Decide how many, and how much memory each may use |
+| Know whether a container's process runs and, with a `health_check`, whether the application answers. Send connections only to one that does | Name the path that shows it, and find out why when it doesn't |
 | Give services names inside the project, addresses on the internet, and certificates for `https`. Let only the user in to an address that is `private` | Check who is calling at every other address: whoever has it can open it |
 | Keep a volume's data while containers come and go | Keep a second copy elsewhere: a volume is the only one |
 | Run the image that a deploy names | The code, the versions of a database or a library, and moving data from one to the next |
@@ -49,7 +49,7 @@ account
 | **Account** | Signs in, pays, and holds the rest. | The user signs up. | — |
 | **Project** | One running system. Its name is unique in the account; Uniac adds a **slug**, such as `a1b2c3`. | `uniac project create` | `uniac project delete`, with all that is in it, volumes too |
 | **Service** | One part of the system: an image that runs with a command, variables and a size. **Its name is its identity**, and its host name inside the project. Under another name it is another service, beside the old one. `type: service` runs up to 4 equal containers. `type: singleton` runs at most one, and alone can have a volume. The type stays. | A deploy whose file has it. | `uniac service delete`, not its absence from the file |
-| **Version** | `v7`: one exact image, command, set of variables, size and volume of a service. With `type: service`, the containers of the one before answer until the new ones have started. | A deploy, or a change in the dashboard, that changes one of these. Then new containers replace the old. | The next version |
+| **Version** | `v7`: one exact image, command, set of variables, size, health check and volume of a service. With `type: service`, the containers of the one before answer until the new ones are `healthy`. | A deploy, or a change in the dashboard, that changes one of these. Then new containers replace the old. | The next version |
 | **Replica, instance** | A replica is one of a service's equal containers. `uniac status` lists each as an instance, known by a key. | A version starts its own; `replicas` adds or removes some and leaves the others running. | The next version, or a lower `replicas` |
 | **Volume** | A disk of one singleton, named `<service>.<volume>`, such as `db.data`. | A deploy whose file has it. A larger `size_gb` grows it while the service runs; nothing shrinks it. | `uniac volume delete`. Without its service, it stays with its data. |
 | **Public port** | An address that Uniac picks for a service: an `https` one for `type: http`, a host and port for `type: tcp`. | An entry in the service's `public_ports`, and nothing else. It stays while the entry does, also when its port number or `access` changes. | A deploy without the entry. A later entry gets another address. |
@@ -91,7 +91,7 @@ account
 
 | Need | Use |
 |---|---|
-| A web app or an API | `type: service` with a public port of `type: http`. With two replicas, one answers while the other restarts. |
+| A web app or an API | `type: service` with a public port of `type: http` and a `health_check`. With two replicas, one answers while the other restarts. |
 | A static site | The same, from the image of a web server with the built files in it. |
 | Background work from a queue | `type: service` without a public port, often the API's image with another `start_command`. More replicas do more at once. |
 | A job at fixed times | `type: singleton` whose program stays running and starts the job when it is due. As the only container, it does each job once. |
@@ -127,6 +127,7 @@ resources:                          # each key is the resource's name
     start_command: python serve.py  # in place of ENTRYPOINT and CMD, without a shell
     vcpu: 2                         # the most each container may use: 1 to 4, default 1
     memory_mib: 1024                # the same: 512 to 16384, default 512; past it, it is killed
+    health_check: {http: {path: /health, port: 8000}}   # connections come once it answers
     env:
       DATABASE_URL: "postgres://postgres:${{db.POSTGRES_PASSWORD}}@db:5432/postgres"
   db:
@@ -208,7 +209,7 @@ service      web  v7                               # the newest version, still o
   instance   5b1e0f8c-3d2a-4c47-9e61-2f8d7a90c3b4 healthy, started 2026-12-20T09:12:40Z
                                                    # from before the deploy: of v6, and answers
   instance   9d02a7b1-6c4e-4f0b-8a35-71d0c2e9b846 starting: no node has room for it
-                                                   # of v7; once it runs, the other one stops
+                                                   # of v7; once it is healthy, the other one stops
   endpoint   http  https://web-k3x9.uniac.app → :3000
 ```
 
@@ -254,7 +255,7 @@ The exit codes of `uniac deploy`, most of which the other commands share:
 
 | Code | What it means | What to do |
 |---|---|---|
-| 0 | Done: the containers run. | Request the application's address. |
+| 0 | Done: the containers run, and pass their `health_check`. | Request the application's address. |
 | 2 | The command isn't written right. | `uniac <command> -h` |
 | 3 | No valid credential. | `uniac auth login`, or another API token. |
 | 4 | No project is linked. | `uniac link`, or `UNIAC_PROJECT_URL`. |
@@ -262,7 +263,7 @@ The exit codes of `uniac deploy`, most of which the other commands share:
 | 6 | Docker isn't running, or a build failed. | Start it, or repair the build. |
 | 7, 9 | An upload failed, or the platform didn't answer. | Run it again. |
 | 8 | The platform refused it, or a newer deployment wants something else. | Read the message. |
-| 10 | The deployment goes on by itself, and isn't done. | `uniac status`. If an instance failed, `uniac logs`, and deploy a fix. |
+| 10 | The deployment goes on by itself, and isn't done. | `uniac status`. If an instance is `failed` or `unhealthy`, `uniac logs`, and deploy a fix. |
 
 After any code from 2 to 7, nothing that runs has changed.
 
@@ -289,10 +290,11 @@ and link that one. The user's own domain comes last: `uniac domain add` or `buy`
   https://uniac.ai/notifications, and subscribe, buy credit or change the card, at
   https://uniac.ai/settings.
 - **A person can also change a service there,** without the file: its replicas, size,
-  variables, addresses and a larger volume. So look at `uniac status` before you take the
-  file for what runs. The next deploy takes back a variable that the file doesn't have. An
-  address that was added there is a route, never a public port, and every deploy leaves it
-  open: `uniac route list` shows it, and `uniac route delete` closes it.
+  variables, health check, addresses and a larger volume. So look at `uniac status` before
+  you take the file for what runs. The next deploy takes back a variable or a health check
+  that the file doesn't have. An address that was added there is a route, never a public
+  port, and every deploy leaves it open: `uniac route list` shows it, and
+  `uniac route delete` closes it.
 - **The documentation** has every limit, state and message: https://docs.uniac.ai/llms.txt
   lists its pages, and `curl -sL https://docs.uniac.ai/resources/service.md` reads one.
 - **The forum** answers what others asked, without an account:
@@ -305,26 +307,53 @@ and link that one. The user's own domain comes last: `uniac domain add` or `buy`
 ### A deploy
 
 - **The file is the whole truth about each service that it names, and says nothing about
-  the rest.** A variable, a volume or a public port that it doesn't list for a service is
-  taken away; only the size and the replicas stay as they are. A service or a route that
-  it doesn't have stays until it is deleted.
+  the rest.** A variable, a health check, a volume or a public port that it doesn't list
+  for a service is taken away; only the size and the replicas stay as they are. A service
+  or a route that it doesn't have stays until it is deleted.
 - **What isn't changed is left alone.** The replicas, the public ports and a larger volume
   change while the containers run, and a smaller `size_gb` changes nothing. Anything else
-  replaces them. To restart a service, change a variable of it; to go back, deploy the
-  earlier code again.
+  replaces them. A changed `port` counts at once: until the new containers are `healthy`,
+  connections go to that port of the old ones. To restart a service, change a variable of
+  it; to go back, deploy the earlier code again.
 - **A `singleton` is down while it is replaced,** since its old container stops before the
   new one starts. If the new one can't run, it stays down until a deploy brings one that
   can. So be sure that a database's new image reads the data that is there.
-- **A `service` starts its new containers beside the old ones,** and stops those as soon as
+- **A `service` starts its new containers beside the old ones,** and stops those once the
+  new ones are `healthy`: with a `health_check` when they pass it, without one as soon as
   the new `start_command` has begun, ready to answer or not. So both versions use the same
-  data for a while, and a migration in `start_command` takes the service down until it
-  ends. Run it before the deploy instead, in a way that the old code still works with.
-- **`healthy`, and exit code 0, mean that a process runs.** Only a request to its address
-  shows that the application answers.
+  data for a while. Run a migration before the deploy, in a way that the old code still
+  works with. In `start_command` it takes a service without a check down until it ends, and
+  with one it is broken off after 5 minutes, and begun again.
+- **`healthy`, and exit code 0, mean that a process runs and passes its `health_check`.**
+  Without a check, only a request to its address shows that the application answers.
 - **`uniac plan` doesn't know what is in a container.** It names a volume that a service
   loses, but not the files that go with the containers it replaces. So look in the code
   for what the application writes outside its volume, uploads for example, and before the
   deploy, copy out with `uniac exec` what the user needs of it, or ask.
+
+### A health check
+
+A `health_check` names a path and a port of the application. The platform sends a `GET`
+there to each container itself, not to its address, private or not, and a status from 200
+to 399 within 2 seconds passes. A container gets connections only while it passes, and is
+started again when it keeps failing. Without a check, it gets them before its application
+listens, and also when it hangs.
+
+- **Give one to every service that answers HTTP,** and add a path for it where the
+  application has none. Give none to a database, a worker or another service that doesn't:
+  it would never pass. The same goes for one that can need more than 5 minutes to start, or
+  more than 2 seconds to answer while it is busy.
+- **The path answers for the application alone, and to anybody.** If it asks the database
+  too, all replicas fail together when the database does. A 401 from its own sign-in fails,
+  and so do a port that speaks only TLS and an application that refuses its service's name,
+  such as `api:8000`, as the `Host`.
+- **A check that never passes takes a `singleton` down,** since its old container is gone by
+  then. Of a `service`, the old containers go on, beside new ones that are started again
+  every 5 minutes, and the deploy ends with exit code 10. So try the path first in a
+  container that runs, with a program that its image has, and at the service's name, since
+  `localhost` can answer where the check fails:
+  `uniac exec api -- wget -qO- http://api:8000/health`.
+- **It needs CLI 0.3.56 or later,** in a deploy job too.
 
 ### Inside a container
 

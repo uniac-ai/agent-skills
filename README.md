@@ -78,7 +78,8 @@ nothing in it runs by itself. The skill has your agent do the following.
 - **Write files in your project**: `uniac.yaml`, which describes the application,
   `.uniac/deploy.json`, which names the project it deploys to, a Dockerfile where
   one is missing, the version of the command wherever your project names it, CI
-  included, and the changes to your code that a deployment or a fix needs.
+  included, and the changes to your code that a deployment, its health check or a fix
+  needs.
 - **Publish DNS records at your DNS provider**, if you gave it access, when you add a
   domain you own to Uniac.
 - **Read public pages**: the documentation at docs.uniac.ai, the prices at
