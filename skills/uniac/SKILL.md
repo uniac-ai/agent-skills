@@ -47,6 +47,7 @@ resources:
   api:
     type: service              # up to 4 equal replicas
     build: ./api               # the folder of a Dockerfile, or image: <reference>
+    start_command: node server.js   # in place of the image's ENTRYPOINT and CMD
     replicas: 2
     memory_mib: 1024           # per replica, 512 to 16384; vcpu: 1 to 4
     env:
@@ -66,8 +67,7 @@ resources:
   another name it is a new service with an empty volume. Services start in any order,
   so each retries its connections.
 - **Only a singleton has a [volume](https://docs.uniac.ai/resources/volume.md),** and
-  no two share one. A larger `size_gb` grows it while the service runs; nothing
-  shrinks it.
+  no two share one. A larger `size_gb` grows it while the service runs.
 - **`public_ports` puts a service on the internet** for everyone who has the address,
   which Uniac picks at the first deploy and keeps while the entry stays. The
   application listens on `0.0.0.0`.
@@ -113,18 +113,20 @@ parts. [Limits](https://docs.uniac.ai/resources/service.md#exec)
 - **Without credit, every service of the account stops,** which `uniac status` shows
   as `hold account_compute_restricted`. Volumes stay, still charged. An amount that
   stays unpaid suspends the account, and after 30 days its volumes are destroyed.
-- **So say when the credit ends, before you finish.** `uniac usage` prints the month's
-  total so far, for the cost of a day, and the credit, with what expires and renews.
-  Within 14 days, give the user the date and their choices at
-  https://uniac.ai/settings: subscribe, buy credit, or turn on auto-reload.
+- **So say when the credit ends, before you finish.** In `uniac usage`, `credit` is what
+  is left now, with the month's `total` already paid from it: divide it by the cost of
+  a day so far, and mind what expires and renews. Within 14 days, give the user the
+  date and their choices at https://uniac.ai/settings: subscribe, buy credit, or turn
+  on auto-reload.
 
 ## What needs the user's yes
 
-What they can't get back, or pay for: a `delete` command, whose `--silent` answers in
-their place; a purchase; the end of a domain's renewal; a change to a DNS record that
-they have; what a deploy takes away. A volume is the only copy of its data, and Uniac
-makes no backup: say so before customers depend on it. `uniac service delete` keeps
-the volume, still charged; `uniac volume delete` and `uniac project delete` destroy it.
+Ask, and say what can't be undone, before a `delete` command, whose `--silent` answers
+in their place; a larger volume, which nothing shrinks; a purchase; the end of a
+domain's renewal; a change to a DNS record that they have; and what a deploy takes
+away. A volume is the only copy of its data, and Uniac has no backups: say so before
+customers depend on it. `uniac service delete` keeps the volume, still charged;
+`uniac volume delete` and `uniac project delete` destroy it.
 
 ## Domains
 
