@@ -40,7 +40,9 @@ Commands find the local project from the current directory or `--dir`
 (`link` takes `-C`): the nearest `uniac.yaml`, or the workspace that includes
 it. The project they act on is then:
 
-1. the one `UNIAC_PROJECT_URL` names, by its gateway URL or slug, as in CI;
+1. the one `UNIAC_PROJECT_URL` names, by its gateway URL or slug, as in CI, or
+   for one deploy to another project, such as staging, that leaves the link as
+   it is: `UNIAC_PROJECT_URL=<slug> uniac deploy`;
 2. else the one in `.uniac/deploy.json` at the project's root, which
    `uniac link` writes;
 3. else, for `deploy` alone, the one a person picks from a list, which is then

@@ -66,9 +66,11 @@ access to their DNS, publishes them exactly as printed:
 - **A name a route serves must resolve to Uniac alone.** Remove its other `A`
   and `AAAA` records. `*` does not cover a name with a record of its own, such
   as an existing `www`: point that record at Uniac too.
-- **A live site moves last.** Publish `_acme-challenge` first, deploy the route
-  once the domain is `active`, and change the records of the site's own names
-  at a moment the user picks. Mail records stay as they are.
+- **A live site moves last.** Publish `_acme-challenge` first, and deploy the
+  route once the domain is `active`. Change the records of the site's own names,
+  at a moment the user picks, only once `uniac domain list` also says
+  `serving at the edge`: then its certificate is there. The route's names turn
+  `ready` only after that change. Mail records stay as they are.
 - **The domain turns `active`** usually within 20 minutes of publishing.
   `uniac domain list` shows it, and keeps listing the records.
 - **A name two or more levels below the domain**, such as `a.b.example.com`,
