@@ -5,7 +5,7 @@ description: "Build, run and operate web apps, websites, agents, databases and b
 
 # Uniac
 
-Skill version 0.0.16.
+Skill version 0.0.17.
 
 Uniac runs applications as containers in the cloud. `uniac.yaml` describes an
 application, and the `uniac` CLI builds it with the local Docker and deploys it to
@@ -25,7 +25,7 @@ use one that isn't explained here, and before you say that Uniac can't do someth
 
 - **See what runs,** and change nothing: `status`, `logs <service>`, with `--previous`
   for the run that crashed, `env <service>` and `route list`.
-- **Change it:** `deploy` for all of it, `env`, `route`, `service` or `volume` for a part.
+- **Change it:** `deploy`, `service delete`, `volume delete`, `route delete`, `route purge`.
 - **Work inside a container:** `exec <service> -- <command>`.
 - **Manage the account:** `auth login`, which prints a link for the user, `project`,
   `domain`, `approval`, `token`, and `usage` for the credit and what each project costs.
@@ -46,20 +46,19 @@ use one that isn't explained here, and before you say that Uniac can't do someth
 
 ### What a deploy does
 
-- **It makes each declared service what the file says.** An address, a variable or
-  a volume that the file lacks is taken away, wherever it was set. Only the size
-  and the replica count stay. A service that the file lacks keeps running until
-  `uniac service delete`.
+- **It makes each declared service what the file says.** An address, a variable or a
+  volume that the file lacks is taken away, wherever it was set. Only the size and the
+  replica count stay. A service or route that the file lacks keeps running.
 - **It replaces the containers of what changed, and only a volume survives.** Files
   written elsewhere and the logs go with the old container. A `singleton` is down in
   between.
-- **Uniac sees the process, not the application.** `healthy` and a finished deploy
-  don't mean that it answers. A `service` starts its new containers beside the old
-  ones and stops those as soon as the new `start_command` has begun, ready to answer
-  or not. So both versions use the same data for a while, and a migration in
-  `start_command` takes the service down until it ends. Run it before the deploy
-  instead, in a way that the old code still works with.
-- **An unchanged service is left alone.** To restart one, give a variable a new value.
+- **Uniac sees the process, not the application.** It starts the process again when it
+  ends, but `healthy` and a finished deploy don't mean that the application answers. A
+  `service` starts its new containers beside the old ones and stops those as soon as the
+  new `start_command` has begun, ready to answer or not. So both versions use the same
+  data for a while, and a migration in `start_command` takes the service down until it
+  ends. Run it before the deploy instead, in a way that the old code still works with.
+- **An unchanged service is left alone.** To restart one, change a variable in the file.
 
 [Versions and instances](https://docs.uniac.ai/resources/service.md#runtime-and-deployment-versions)
 
@@ -82,18 +81,18 @@ parts. [Limits](https://docs.uniac.ai/resources/service.md#exec)
 - **So say when the credit ends, before you finish.** In `uniac usage`, `credit` is what
   is left now, with the month's `total` already paid from it: divide it by the cost of
   a day so far, and mind what expires and renews. Within 14 days, give the user the
-  date and their choices at https://uniac.ai/settings: subscribe, buy credit, or turn
-  on auto-reload.
+  date and their choices at https://uniac.ai/settings: subscribe, buy credit, auto-reload.
 
 ### What needs the user's yes
 
 Ask, and say what can't be undone, before a `delete` command, whose `--silent` answers
-in their place; a larger volume, which nothing shrinks; a purchase; the end of a
-domain's renewal; a change to a DNS record that they have; and what a deploy takes
-away. A volume is the only copy of its data, and Uniac has no backups: say so before
+in their place; a deploy that takes something away, as `uniac deploy --destructive` does
+with every service and route that the file lacks; a larger volume, which nothing
+shrinks; a purchase; the end of a domain's renewal; and a change to a DNS record they
+have. A volume is the only copy of its data, and Uniac has no backups: say so before
 customers depend on it. `uniac service delete` keeps the volume, still charged;
-`uniac volume delete` and `uniac project delete` destroy it. None of these ends the
-subscription or a domain's renewal.
+`uniac volume delete` and `uniac project delete` destroy it. None ends the subscription
+or a domain's renewal.
 
 ## Deploying an application
 
@@ -135,10 +134,11 @@ resources:
 [All fields](https://docs.uniac.ai/resources/service.md#configuration),
 [references and workspaces](https://docs.uniac.ai/composition/yaml.md)
 
-1. **Write `uniac.yaml`.** `uniac plan` checks it, without an account or a deploy.
+1. **Write `uniac.yaml`.**
 2. **Choose the project:** the one that the application has, or for a new application
    `uniac project create <name>`, then `uniac link <slug>`.
-3. **Compare the file** with `uniac status` and `uniac env <service>`.
+3. **Read `uniac plan`.** It checks the file, and prints what a deploy would change and
+   take away, but not the files outside a volume.
 4. **Deploy** with `uniac deploy`. Exit code 10 means that it goes on by itself:
    look at `uniac status`, and at `uniac logs <service>` if an instance fails.
 5. **Request the application's address** before you call it live.

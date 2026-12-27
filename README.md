@@ -50,11 +50,11 @@ nothing in it runs by itself. The skill has your agent do the following.
   updates without asking. The command sends Uniac your application's images, built
   with Docker or pulled with your Docker logins; your `uniac.yaml`, with the
   variables and passwords in it, which your dashboard shows as they are written; the
-  projects, variables, domains and DNS records your agent sets up; the domain names it
-  looks up; and the commands it runs in your containers, with their input, such as the
-  address and password of a database you move to Uniac.
-- **Keep files on your machine**: the command stores your sign-in in
-  `~/.uniac/auth.json` and a record of each deployment in `~/.uniac/store`.
+  projects, domains and DNS records your agent sets up; the domain names it looks up;
+  and the commands it runs in your containers, with their input, such as the address
+  and password of a database you move to Uniac.
+- **Keep a file on your machine**: the command stores your sign-in in
+  `~/.uniac/auth.json`.
 - **Create an API token** when CI deploys your application or an agent works without
   you. It acts for your whole account, and your agent stores it where it is used, such
   as your GitHub repository's secrets.
@@ -70,9 +70,9 @@ nothing in it runs by itself. The skill has your agent do the following.
   command on npm and of the skill in this repository.
 - **Ask you first** before it runs one of `uniac`'s `delete` commands, enlarges a
   volume, buys a domain, ends a domain's renewal or changes a DNS record you have, and
-  before a deployment takes away an address, a variable, a volume or files outside
-  one. A domain charges your card once you approve it at uniac.ai/notifications, and
-  again each year until its renewal is turned off. Only you, on the website, buy
+  before a deployment takes away a service, an address, a variable, a volume or files
+  outside one. A domain charges your card once you approve it at uniac.ai/notifications,
+  and again each year until its renewal is turned off. Only you, on the website, buy
   credit, subscribe, or turn on auto-reload, which then buys credit by itself.
 
 ## Help
