@@ -9,8 +9,7 @@ the platform is built.
 ## Layout
 
 ```
-skills/uniac/SKILL.md          what every task needs, and a table of what each reference covers
-skills/uniac/references/       one file per kind of task, read when the task needs it
+skills/uniac/SKILL.md          the skill: how the platform behaves, each fact once
 .claude-plugin/                Claude Code marketplace + plugin manifest, and its icon
 .codex-plugin/plugin.json      Codex plugin manifest
 plugin.json                    agent-plugins.org manifest (Cursor imports it)
