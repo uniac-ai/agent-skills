@@ -49,7 +49,7 @@ place of the one under way and carries on what that had left.
 
 ```text
 service      api  v8
-  status     deploying (2/2)
+  status     deploying (1/1)
   size       1 vCPU, 512 MiB
   instance   5b1e0f8c-3d2a-4c47-9e61-2f8d7a90c3b4 healthy, started 2026-12-20T09:12:40Z
   instance   9d02a7b1-6c4e-4f0b-8a35-71d0c2e9b846 starting: no node has room for it
@@ -61,8 +61,8 @@ volume   api.data
   state  bound to api
 ```
 
-- **`v8`** is the newest version. While it starts, containers of the one before still serve.
-- **`(2/2)`** is how many containers run, of how many should.
+- **`(1/1)`** is how many containers run, of how many should. Here the one of `v8` still
+  waits, so the healthy one is of the version before.
 - **`endpoint`** is the address, then the port that the application listens on. An address of
   `tcp` is as open to the internet as one of `http`.
 - **`hold`** is a reason of the account's, not the application's, why nothing runs:
@@ -112,12 +112,12 @@ cut off, with a note on stderr alone.
 uniac exec db -- pg_dump -U postgres postgres > shop.sql
 ```
 
-A larger one is written in the container first, then fetched in parts of 15 MiB, and compared:
+A larger one is written to the volume first, then fetched in parts of 15 MiB, and compared:
 
 ```sh
-uniac exec db -- sh -c '(pg_dump -U postgres -Fc postgres -f /tmp/shop.dump; echo "exit $?") > /tmp/dump.log 2>&1 &'
-uniac exec db -- sh -c 'cat /tmp/dump.log; wc -c < /tmp/shop.dump; sha256sum /tmp/shop.dump'
-for part in 0 1 2; do uniac exec db -- dd if=/tmp/shop.dump bs=1M skip=$((part * 15)) count=15; done > shop.dump
+uniac exec db -- sh -c '(cd /var/lib/postgresql/data && pg_dump -U postgres -Fc postgres -f shop.dump; echo "exit $?") > /tmp/dump.log 2>&1 &'
+uniac exec db -- sh -c 'cat /tmp/dump.log; cd /var/lib/postgresql/data; wc -c < shop.dump; sha256sum shop.dump'
+for part in 0 1 2; do uniac exec db -- dd if=/var/lib/postgresql/data/shop.dump bs=1M skip=$((part * 15)) count=15; done > shop.dump
 shasum -a 256 shop.dump
 ```
 

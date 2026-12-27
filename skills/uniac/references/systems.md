@@ -157,15 +157,15 @@ and its start command, listening on `0.0.0.0`.
    the cost and the account's credit are fine with them.
 2. **Describe it** and deploy it beside the old one, which keeps serving. Test it at its
    `uniac.app` address, with a copy of the data.
-3. **Move the data** when the user says so. Stop what writes to the old database, then let
-   the new one fetch it from there. It runs in the background, since `uniac exec` ends at 120
-   seconds. The new Postgres is of the same version or a newer one, and has room for the
-   data twice:
+3. **Move the data** when the user says so. Try it once while the old one still serves, which
+   shows how long it takes. Then stop what writes to the old database, and let the new one,
+   still empty, fetch it from there. The new Postgres is of the same version or a newer one,
+   and its volume has room for the data and a compressed copy:
    ```sh
-   uniac exec db -- sh -c '(pg_dump "<old address>" -f /tmp/old.sql && psql -U postgres -v ON_ERROR_STOP=1 -q -f /tmp/old.sql; echo "exit $?") > /tmp/copy.log 2>&1 &'
+   uniac exec db -- sh -c '(cd /var/lib/postgresql/data && pg_dump "<old address>" -Fc -f old.dump && pg_restore -U postgres -d postgres -e --no-owner old.dump; echo "exit $?") > /tmp/copy.log 2>&1 &'
    uniac exec db -- tail -3 /tmp/copy.log      # until its last line is `exit 0`
    ```
-   Compare the number of rows on both sides before you go on.
+   Compare the number of rows on both sides before you go on, and remove `old.dump`.
 4. **Move the domain last,** as [a live site](domains.md#a-name-that-the-user-has) does.
 5. **Keep the old host** until the user has seen the new one work, and says that it can go.
 

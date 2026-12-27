@@ -35,7 +35,7 @@ account
 ├── credit, API tokens
 └── project       shop                      one system, with a private network of its own
     ├── service   web                       type: service, 2 replicas
-    │   ├── version    v7                   what it runs now
+    │   ├── version    v7                   what it is to run, by the newest deploy
     │   │   └── instance  5b1e0f8c…         one container; one for each replica
     │   └── public port   https://web-k3x9.uniac.app
     ├── service   db                        type: singleton
@@ -49,7 +49,7 @@ account
 | **Account** | Signs in, pays, and holds the rest. | The user signs up. | — |
 | **Project** | One running system. Its name is unique in the account; Uniac adds a **slug**, such as `a1b2c3`. | `uniac project create` | `uniac project delete`, with all that is in it, volumes too |
 | **Service** | One part of the system: an image that runs with a command, variables and a size. **Its name is its identity**, and its host name inside the project. Under another name it is another service, beside the old one. `type: service` runs up to 4 equal containers. `type: singleton` runs at most one, and alone can have a volume. The type stays. | A deploy whose file has it. | `uniac service delete`, not its absence from the file |
-| **Version** | `v7`: one exact image, command, set of variables, size and volume of a service. | A deploy, or a change in the dashboard, that changes one of these. Then new containers replace the old. | The next version |
+| **Version** | `v7`: one exact image, command, set of variables, size and volume of a service. While the containers of a new one start, those of the one before still answer. | A deploy, or a change in the dashboard, that changes one of these. Then new containers replace the old. | The next version |
 | **Replica, instance** | A replica is one of a service's equal containers. `uniac status` lists each as an instance, known by a key. | A version starts its own; `replicas` adds or removes some and leaves the others running. | The next version, or a lower `replicas` |
 | **Volume** | A disk of one singleton, named `<service>.<volume>`, such as `db.data`. | A deploy whose file has it. A larger `size_gb` grows it while the service runs; nothing shrinks it. | `uniac volume delete`. Without its service, it stays with its data. |
 | **Public port** | An address that Uniac picks for a service: an `https` one for `type: http`, a host and port for `type: tcp`. | An entry in the service's `public_ports`, and nothing else. It stays while the entry does, also when the port number changes. | A deploy without the entry. A later entry gets another address. |
@@ -185,7 +185,7 @@ Docker. `uniac <command> -h` lists a command's flags.
 
 | Command | What it prints |
 |---|---|
-| `uniac status` | Each service with its version, address and instances, and why one isn't healthy; then the volumes. `uniac status <service>` shows one. |
+| `uniac status` | Each service with its newest version, its instances, and why one isn't healthy; then the volumes. While a service is `deploying`, the version in its first line is the one on its way, and a `healthy` instance from before the deploy is still of the version before. Each `endpoint` is an address that the whole internet can open. `uniac status <service>` shows one service. |
 | `uniac logs <service>` | What its containers wrote since they started. `--previous` prints the run before, which is the one that crashed. `--tail 200`, `--since <time>` and `--instance <key>` narrow it down. `-f` goes on until it is stopped. |
 | `uniac env <service>` | Its variables. The file sets them; there is no command for that. |
 | `uniac route list` | Each route's host names, and whether they are served. |
@@ -233,6 +233,7 @@ The exit codes of `uniac deploy`, most of which the other commands share:
 | Code | What it means | What to do |
 |---|---|---|
 | 0 | Done: the containers run. | Request the application's address. |
+| 2 | The command isn't written right. | `uniac <command> -h` |
 | 3 | No valid credential. | `uniac auth login`, or another API token. |
 | 4 | No project is linked. | `uniac link`, or `UNIAC_PROJECT_URL`. |
 | 5 | The file is wrong, or a folder that it names is missing. | Correct what the message names. `uniac plan` says the same, with exit code 1. |
