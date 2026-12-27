@@ -46,9 +46,9 @@ use one that isn't explained here, and before you say that Uniac can't do someth
 
 ### What a deploy does
 
-- **It makes each declared service what the file says.** An address, a variable or a
-  volume that the file lacks is taken away, wherever it was set. Only the size and the
-  replica count stay. A service or route that the file lacks keeps running.
+- **It makes each declared service what the file says.** A variable, volume or public
+  port that the file lacks is taken away; only size and replica count stay. A service or
+  route that it lacks stays, and an address added in the dashboard is such a route.
 - **It replaces the containers of what changed, and only a volume survives.** Files
   written elsewhere and the logs go with the old container. A `singleton` is down in
   between.
@@ -87,12 +87,12 @@ parts. [Limits](https://docs.uniac.ai/resources/service.md#exec)
 
 Ask, and say what can't be undone, before a `delete` command, whose `--silent` answers
 in their place; a deploy that takes something away, as `uniac deploy --destructive` does
-with every service and route that the file lacks; a larger volume, which nothing
-shrinks; a purchase; the end of a domain's renewal; and a change to a DNS record they
-have. A volume is the only copy of its data, and Uniac has no backups: say so before
-customers depend on it. `uniac service delete` keeps the volume, still charged;
-`uniac volume delete` and `uniac project delete` destroy it. None ends the subscription
-or a domain's renewal.
+with every service and most routes that the file lacks, so no job runs it where another
+repository deploys too; a larger volume, which nothing shrinks; a purchase; the end of a
+domain's renewal; and a change to a DNS record they have. A volume is the only copy of
+its data, and Uniac has no backups: say so before customers depend on it. `uniac service
+delete` keeps the volume, still charged; `uniac volume delete` and `uniac project
+delete` destroy it. None ends the subscription or a domain's renewal.
 
 ## Deploying an application
 
