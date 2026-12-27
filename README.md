@@ -50,9 +50,9 @@ nothing in it runs by itself. The skill has your agent do the following.
   updates without asking. The command sends Uniac your application's images, built
   with Docker or pulled with your Docker logins; your `uniac.yaml`, with the
   variables and passwords in it, which your dashboard shows as they are written; the
-  projects, domains and DNS records your agent sets up; the domain names it looks up;
-  and the commands it runs in your containers, with their input, such as the address
-  and password of a database you move to Uniac.
+  projects, variables, domains and DNS records your agent sets up; the domain names it
+  looks up; and the commands it runs in your containers, with their input, such as the
+  address and password of a database you move to Uniac.
 - **Keep files on your machine**: the command stores your sign-in in
   `~/.uniac/auth.json` and a record of each deployment in `~/.uniac/store`.
 - **Create an API token** when CI deploys your application or an agent works without
@@ -68,12 +68,12 @@ nothing in it runs by itself. The skill has your agent do the following.
 - **Set DNS records at your provider**, if you gave it access, for a domain you own.
 - **Read public pages**: the documentation, the prices, and the newest versions of the
   command on npm and of the skill in this repository.
-- **Ask you first** before it deletes something with `uniac`, enlarges a volume, buys
-  a domain, ends a domain's renewal or changes a DNS record you have, and before a
-  deployment takes away an address, a variable, a volume or files outside one. A
-  domain charges your card once you approve it at uniac.ai/notifications, and again
-  each year until its renewal is turned off. Only you, on the website, buy credit,
-  subscribe, or turn on auto-reload, which then buys credit by itself.
+- **Ask you first** before it runs one of `uniac`'s `delete` commands, enlarges a
+  volume, buys a domain, ends a domain's renewal or changes a DNS record you have, and
+  before a deployment takes away an address, a variable, a volume or files outside
+  one. A domain charges your card once you approve it at uniac.ai/notifications, and
+  again each year until its renewal is turned off. Only you, on the website, buy
+  credit, subscribe, or turn on auto-reload, which then buys credit by itself.
 
 ## Help
 
