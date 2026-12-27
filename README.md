@@ -55,10 +55,9 @@ nothing in it runs by itself. The skill has your agent do the following.
   it looks up; and the commands it runs in your containers, with any input it gives
   them. Your dashboard shows the variables as they are written.
 - **Keep files on your machine**: the command stores your sign-in in
-  `~/.uniac/auth.json` and a record of each deployment in `~/.uniac/store`. When
-  `UNIAC_ACCESS_TOKEN` is set, it signs in to Uniac with that instead. Your agent
-  copies files and data out of your containers when a deployment would lose them or
-  you want a copy.
+  `~/.uniac/auth.json`. When `UNIAC_ACCESS_TOKEN` is set, it signs in to Uniac
+  with that instead. Your agent copies files and data out of your containers when a
+  deployment would lose them or you want a copy.
 - **Create API tokens for your account**, when CI deploys your application or an
   agent works without you. A token acts for your whole account until it is deleted
   or ends, after 90 days unless your agent sets another time or none. Your agent
