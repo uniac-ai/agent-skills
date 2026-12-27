@@ -84,7 +84,8 @@ nothing in it runs by itself. The skill has your agent do the following.
 - **Read public pages**: the documentation at docs.uniac.ai, the prices at
   uniac.ai, npm for the newest version of the command, and this repository for the
   newest version of the skill. When the documentation doesn't settle a failure, it
-  searches the forum at community.uniac.ai. Posting there is left to you.
+  searches the forum at community.uniac.ai. It posts there only what you ask it to, and
+  only if you connected it to the forum with your account.
 - **Ask you first**, unless you requested it, before it runs a command that deletes a
   service, a volume, a route, a project or a domain, turns off a domain's renewal,
   changes a DNS record you already have, makes a volume larger, or opens a database or a

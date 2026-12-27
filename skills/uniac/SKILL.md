@@ -297,7 +297,8 @@ and link that one. The user's own domain comes last: `uniac domain add` or `buy`
   lists its pages, and `curl -sL https://docs.uniac.ai/resources/service.md` reads one.
 - **The forum** answers what others asked, without an account:
   `https://community.uniac.ai/search.json?q=<words>`. Posting there, and writing to
-  support@uniac.ai, is for the user to do.
+  support@uniac.ai, is for the user to do. If they connected you to the forum's MCP server,
+  `https://community.uniac.ai/mcp`, and ask you for a post, you make that one with their account.
 
 ## How Uniac behaves
 
