@@ -45,7 +45,7 @@ node keeps that much free for it. `vcpu` is a ceiling on shared CPU. Neither is
 billed: the bill counts the [CPU and memory in use](https://uniac.ai/pricing.md).
 
 A replica that waits for room keeps its deploy in progress. A `service` starts
-its new replicas beside the old ones, which serve until the new are `healthy`,
+its new replicas beside the old ones, which stop as the new ones' processes run,
 so it needs room for both. A `singleton` has stopped its old replica, so it is
 down until there is room, and a new deploy replaces the waiting replica. A lower
 replica count set in the dashboard, or deleting the service, ends either wait.
@@ -87,7 +87,7 @@ command can get the application OOM-killed.
 | | `uniac exec` | `uniac exec -it` |
 |---|---|---|
 | Ends | At 120 seconds | After 15 minutes without input, or at 1 hour |
-| Command | 64 KiB; stdin 1 MiB; output 16 MiB | 512 bytes |
+| Command | 64 KiB; stdin 1 MiB, with `-i`; output 16 MiB | 512 bytes |
 
 An account can have 4 of each open at once, and an instance 2 of each. At the
 end of the time, on an interrupt and on a lost connection, only the
@@ -96,6 +96,19 @@ work in the background and look at its output later, or run it in `tmux`, which
 also keeps a terminal's session. Output past 16 MiB is cut off, and only stderr
 says so: the command can still exit 0. To copy out more, such as a database's
 dump, write a file in the background, read it in parts, and compare checksums.
+
+To bring a database in, let the new one's container fetch it in the background.
+It connects to the old host itself, so the database needs no public address. For
+a database `shop` in the service `db`:
+
+```sh
+printf %s "$OLD_DATABASE_URL" | uniac exec -i db -- sh -c 'cat > /tmp/old'
+uniac exec db -- sh -c '(set -o pipefail; pg_dump "$(cat /tmp/old)" |
+  psql -v ON_ERROR_STOP=1 -U postgres shop; echo "exit $?") > /tmp/copy.log 2>&1 &'
+```
+
+`/tmp/copy.log` ends with `exit 0` once all of it is in. Then compare the row
+counts, and delete `/tmp/old`.
 [Exec](https://docs.uniac.ai/resources/service.md#exec),
 [Terminal](https://docs.uniac.ai/resources/service.md#terminal)
 

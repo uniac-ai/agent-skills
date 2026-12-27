@@ -5,7 +5,7 @@ description: "Build, run and operate web apps, websites, agents, databases and b
 
 # Uniac
 
-Skill version 0.0.15. Check once a session that it is
+Skill version 0.0.16. Check once a session that it is
 [the newest](#an-outdated-cli-skill-or-file).
 
 Uniac runs applications as containers in the cloud. `uniac.yaml` describes an
@@ -144,6 +144,12 @@ An address under the user's own domain comes from a
 - **A singleton stops before its successor starts.** Each change that replaces
   its replica has a gap, and one that fails to start leaves the service stopped
   until a deploy works.
+- **A deploy stops a `service`'s old replicas once the new processes run,**
+  whether or not the application answers yet. So run a slow step, such as a
+  database migration, before the deploy and
+  [in the background](references/platform.md#commands-in-a-container), not in
+  `start_command`, where every new replica runs it. Both versions use the
+  database for a while, so the old code has to work with the changed one.
 - **Logs go with the version that wrote them.** Read a failing version's
   [logs](references/platform.md#logs) before deploying the next one.
 - **Services start independently,** so an application retries its connections.
