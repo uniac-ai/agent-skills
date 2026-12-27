@@ -5,7 +5,7 @@ description: "Build, run and operate web apps, websites, agents, databases and b
 
 # Uniac
 
-Skill version 0.0.16. Check once a session that it is
+Skill version 0.0.17. Check once a session that it is
 [the newest](#an-outdated-cli-skill-or-file).
 
 Uniac runs applications as containers in the cloud. `uniac.yaml` describes an
@@ -116,8 +116,9 @@ its `env`.
   service has at most one of each. Uniac picks the address, the public `tcp`
   port included, and `uniac status` shows it in the `endpoint` row.
 - **The list is complete, on every deploy.** A deploy whose
-  file leaves it out, or leaves one entry out, removes that address, one set in
-  the dashboard included.
+  file leaves it out, or leaves one entry out, removes that address. One added in
+  the dashboard isn't in the list: it is a route, which a deploy leaves open.
+  `uniac route list` shows it, and `uniac route delete <name>` closes it.
 - **An address belongs to the service and its type.** Naming another port
   keeps it. Removing the entry ends it, and a later entry gets a new one: tell
   the user before a deploy that removes one.
@@ -142,7 +143,8 @@ An address under the user's own domain comes from a
   replicas included; a declared value applies on every deploy. Removed: a public
   address, a variable, and the volume, whose data stays in the project.
 - **A change in the dashboard changes a service, not the file.** The next deploy
-  undoes that of a variable or a public address unless `uniac.yaml` has it too.
+  undoes that of a variable or a `public_ports` entry unless `uniac.yaml` has it
+  too. An address added there stays.
 - **`healthy` means that the process runs,** not that the application answers,
   and a deploy succeeds once as many instances are `healthy` as the replica
   count. A container that cannot start keeps its deploy in progress until
