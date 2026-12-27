@@ -9,7 +9,7 @@ Skill version 0.0.16.
 
 Uniac runs applications as containers in the cloud. `uniac.yaml` describes an
 application, and the `uniac` CLI builds it with the local Docker and deploys it to
-a project. An account has projects, domains, and one prepaid credit for all.
+a project.
 
 This skill says how Uniac behaves. Fields, limits, states and messages stand in
 the documentation that each part links to: read the page before you rely on one,
@@ -48,7 +48,6 @@ resources:
     type: service              # up to 4 equal replicas
     build: ./api               # the folder of a Dockerfile, or image: <reference>
     start_command: node server.js   # in place of the image's ENTRYPOINT and CMD
-    replicas: 2
     memory_mib: 1024           # per replica, 512 to 16384; vcpu: 1 to 4
     env:
       PORT: "8080"
@@ -64,16 +63,16 @@ resources:
 ```
 
 - **A service's name is its identity** and its private hostname, `db` here: under
-  another name it is a new service with an empty volume. Services start in any order,
-  so each retries its connections.
+  another name it is a new service with an empty volume.
 - **Only a singleton has a [volume](https://docs.uniac.ai/resources/volume.md),** and
   no two share one. A larger `size_gb` grows it while the service runs.
 - **`public_ports` puts a service on the internet** for everyone who has the address,
   which Uniac picks at the first deploy and keeps while the entry stays. The
   application listens on `0.0.0.0`.
-- **`env` values are literal,** except `${{service.VAR}}`: `${KEY}` arrives as that
-  text. So a secret stands in the file, and the file stays out of version control,
-  with a copy without the secrets in it.
+- **`env` values reach the running container, not its build,** and are literal except
+  for `${{service.VAR}}`: `${KEY}` arrives as that text. So a secret stands in the
+  file, and the file stays out of version control, with a copy without the secrets in
+  it.
 
 [All fields](https://docs.uniac.ai/resources/service.md#configuration),
 [references and workspaces](https://docs.uniac.ai/composition/yaml.md)
@@ -86,14 +85,14 @@ resources:
   `uniac service delete`.
 - **It replaces the containers of what changed, and only a volume survives.** Files
   written elsewhere and the logs go with the old container. A `singleton` is down in
-  between. A `service` stops its old containers as soon as the new `start_command`
-  has begun, ready to answer or not; until then, both versions use the same data.
+  between.
 - **Uniac sees the process, not the application.** `healthy` and a finished deploy
-  don't mean that it answers, and a migration in `start_command` takes it down until
-  the migration ends. Run that before the deploy, so that the old code still works
-  after it.
-- **An unchanged service is left alone.** To restart one, give a variable a new
-  value. To go back, deploy the earlier code again.
+  don't mean that it answers. A `service` starts its new containers beside the old
+  ones and stops those as soon as the new `start_command` has begun, ready to answer
+  or not. So both versions use the same data for a while, and a migration in
+  `start_command` takes the service down until it ends. Run it before the deploy
+  instead, in a way that the old code still works with.
+- **An unchanged service is left alone.** To restart one, give a variable a new value.
 
 [Versions and instances](https://docs.uniac.ai/resources/service.md#runtime-and-deployment-versions)
 
@@ -152,5 +151,5 @@ Name the CLI's version in the job, `npx -y @uniac/cli@<version> deploy`.
 
 ## Help
 
-Search the forum with `https://community.uniac.ai/search.json?q=<words>`. Only the
-user posts there, or writes to support@uniac.ai.
+Only the user posts in the [forum](https://community.uniac.ai), or writes to
+support@uniac.ai.
