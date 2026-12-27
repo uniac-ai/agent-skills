@@ -145,5 +145,5 @@ takes literal paths below the root, no globs and no nested workspace, and every
 ## What `uniac plan` leaves to the deploy
 
 `uniac plan` checks everything above, except the ranges of `vcpu` and
-`memory_mib`, whether an image can be pulled or built, and whether the project
-has the service a route names.
+`memory_mib` and whether an image can be pulled or built. Only in a linked
+directory can it tell whether the project has the service that a route names.

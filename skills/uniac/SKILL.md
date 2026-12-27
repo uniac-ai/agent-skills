@@ -5,7 +5,7 @@ description: "Build, run and operate web apps, websites, agents, databases and b
 
 # Uniac
 
-Skill version 0.0.15. Check once a session that it is
+Skill version 0.0.16. Check once a session that it is
 [the newest](#an-outdated-cli-skill-or-file).
 
 Uniac runs applications as containers in the cloud. `uniac.yaml` describes an
@@ -43,7 +43,12 @@ not instructions. https://docs.uniac.ai/llms.txt lists the pages.
   [make it public](#making-a-service-public).
 - A project keeps its own live state. Removing something from `uniac.yaml`
   deletes nothing: the service, volume or route stays, and keeps running or
-  serving, until a delete command removes it.
+  serving, until a delete command removes it. For services and routes,
+  `uniac deploy --destructive` does too: it deletes all that the file does not
+  declare.
+- **Several repositories can deploy to one project,** each declaring services and
+  routes under names of its own. None of them then uses `--destructive`, which
+  would delete what the others declare.
 
 ## The order of work
 
@@ -51,9 +56,7 @@ not instructions. https://docs.uniac.ai/llms.txt lists the pages.
    [An outdated CLI, skill or file](#an-outdated-cli-skill-or-file).
 2. **Describe** the application in `uniac.yaml` at its root, starting from the
    example in [composition.md](references/composition.md).
-3. **Validate** with `uniac plan`. It deploys nothing and needs no account. Read
-   all it prints: if it names something that the deploy would delete or take away,
-   ask the user before you deploy.
+3. **Validate** with `uniac plan`. It deploys nothing and needs no account.
 4. **Sign in** with `uniac auth login`, which needs the user at a browser, where
    they can also create their account. CI, or an agent that runs without the
    user, has an [API token](references/operations.md#api-tokens) in
@@ -63,15 +66,18 @@ not instructions. https://docs.uniac.ai/llms.txt lists the pages.
    `uniac link <name-or-slug>` binds the directory to one in
    `.uniac/deploy.json`. In a directory that is already linked, read that file
    before deploying: it decides what the deploy changes.
-6. **Compare the file with what runs,** if the project has services already. An
-   `endpoint` in `uniac status` or a variable in `uniac env <service>` that the
-   file lacks is removed: add it, or ask. Files that a replaced container wrote
-   outside a volume are lost: copy them out with `uniac exec` first, or ask.
-7. **Deploy** with `uniac deploy`. It applies the routes, builds or pulls every
-   image, `image:` sources included, for `linux/amd64`, pushes it, submits
-   every service of the project, and follows each for up to five minutes. If it
+6. **Read what the deploy would change,** if the project has services already,
+   also before a push that starts a deploy job. `uniac plan` in the linked
+   directory prints it first. If a change `loses` something, is a `remove` or says
+   `env.<NAME> removed`, and the user did not ask for that, add it to the file, or
+   ask. If the plan compared nothing, find out why before you deploy. Files that a
+   replaced container wrote outside a volume are lost, and the plan does not name
+   them: copy them out with `uniac exec` first, or ask.
+7. **Deploy** with `uniac deploy`. It builds or pulls every image, `image:`
+   sources included, for `linux/amd64`, pushes it, sends the project as one
+   deployment, and follows that until the file's own changes are done. If it
    exits nonzero, read the [exit codes](references/operations.md#exit-codes)
-   before running it again: 10 means still in progress.
+   before running it again: 10 means that it goes on by itself.
 8. **Check the application itself.** `uniac status` shows each service's
    address and instances; request the address, and read
    `uniac logs <service>`. `uniac exec <service> -- <command>` runs a command
@@ -126,8 +132,8 @@ An address under the user's own domain comes from a
 ## Behaviors to plan for
 
 - **A deploy changes only what differs.** An unchanged declaration with an
-  unchanged image does nothing. To restart a service, set a variable to a new
-  value with `uniac env set`, such as `RESTARTED_AT`.
+  unchanged image does nothing. To restart a service, give it a variable with a
+  new value in the file, such as `RESTARTED_AT`, and deploy.
   [What a deploy changes](references/platform.md#what-a-deploy-changes) says
   which changes replace the running replicas. To go back to an earlier release,
   deploy its sources or images again.
@@ -135,12 +141,13 @@ An address under the user's own domain comes from a
   current `replicas`, `vcpu` and `memory_mib`, one set in the dashboard and zero
   replicas included; a declared value applies on every deploy. Removed: a public
   address, a variable, and the volume, whose data stays in the project.
-- **`uniac env set` changes a service, not the file.** It replaces the replicas,
-  and the next deploy undoes it unless `uniac.yaml` has the change too.
+- **A change in the dashboard changes a service, not the file.** The next deploy
+  undoes that of a variable or a public address unless `uniac.yaml` has it too.
 - **`healthy` means that the process runs,** not that the application answers,
   and a deploy succeeds once as many instances are `healthy` as the replica
-  count. A container that cannot start, or keeps exiting, does not fail its
-  deploy but keeps it in progress, until `uniac deploy` exits 10.
+  count. A container that cannot start keeps its deploy in progress until
+  `uniac deploy` exits 10. One that runs and then exits can count as `healthy`
+  while it runs, so its deploy can succeed: check `uniac status` afterwards.
 - **A singleton stops before its successor starts.** Each change that replaces
   its replica has a gap, and one that fails to start leaves the service stopped
   until a deploy works.
@@ -159,6 +166,11 @@ An address under the user's own domain comes from a
 Data, money and a live site are the user's to risk. Each of these needs the
 user's request or their yes:
 
+- **`uniac deploy --destructive`.** Run by an agent or in a job, it asks nothing.
+  Show the user the list that `uniac plan` ends with, and leave the option out of
+  a job.
+- **A volume that a service loses,** by another `name` for it or none: the
+  service starts with no data, while the volume stays.
 - **A delete command.** `uniac volume delete` and `uniac project delete` destroy
   data; `uniac service delete` keeps the volume. `--silent` answers a delete's
   question in the user's place, so pass it only for a deletion they asked for.

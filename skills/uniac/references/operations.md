@@ -1,6 +1,6 @@
 # Operations: the uniac CLI
 
-For release 0.3.53. `uniac <command> -h` prints a command's usage. Complete
+For release 0.3.54. `uniac <command> -h` prints a command's usage. Complete
 contracts: [Uniac CLI](https://docs.uniac.ai/cli/overview.md),
 [Output and errors](https://docs.uniac.ai/cli/output.md),
 [Authentication](https://docs.uniac.ai/cli/authentication.md).
@@ -18,16 +18,17 @@ Contents: [commands](#commands),
 | Command | Use |
 |---|---|
 | `uniac init` | Asks for a name and writes a starter `uniac.yaml` for one prebuilt image. |
-| `uniac plan [--json]` | Validates the file and lists what a deploy covers. |
+| `uniac plan [--json]` | Validates the file and prints what a deploy to the linked project would change, then what `--destructive` would delete besides. `--json` has them as `changes`, `losses` and `destructive_deletes`, `null` when nothing was compared. |
 | `uniac project create <name>` | Makes a project. The name is lowercase letters, digits and dashes, and starts with a letter. |
 | `uniac project list` | Prints each project's name, slug and time of creation, and which one the directory is linked to. |
 | `uniac link <name-or-slug>` | Binds the directory to a project. |
-| `uniac deploy` | Deploys every declaration of the project. |
+| `uniac deploy [--destructive]` | Deploys every declaration of the project; with the option, also [deletes](#deploying) what the file does not declare. |
+| `uniac deployment list`, `show [<id>]` | Prints the project's deployments, or each change of one, the newest without an id. |
 | `uniac status [<service>]` | Prints what runs: versions, instances, addresses; without a service, also the project's volumes. |
 | `uniac logs <service>` | Prints each instance's current run, each line after `[<instance>]`. `--tail <n>`, `--since <RFC 3339>`, `--timestamps`, `--instance <key>`, `--previous`; `-f` follows until interrupted, so an agent bounds it. |
 | `uniac exec <service> -- <command>` | Runs one command in an instance. `-i` sends stdin. |
 | `uniac exec -it <service> -- sh` | Opens a terminal. It needs one on the CLI's own stdin. |
-| `uniac env <service>` | Prints the service's variables as declared. `uniac env set <service> NAME=value` and `uniac env unset <service> NAME`, each with one or more, [change them](../SKILL.md#behaviors-to-plan-for) without a build. [Details](https://docs.uniac.ai/cli/overview.md#reading-and-changing-variables) |
+| `uniac env <service>` | Prints the service's variables as declared. The file or the dashboard [changes them](../SKILL.md#behaviors-to-plan-for). |
 | `uniac usage [--month <YYYY-MM>] [--project <name>]` | Prints what usage cost, by category and project, or by service, and the credit left. |
 | `uniac service delete`, `volume delete`, `project delete` | [Deleting](#deleting). |
 | `uniac domain …`, `route …`, `approval list` | [Domains, routes and DNS records](domains.md). |
@@ -92,22 +93,31 @@ login nor link.
 
 ## Deploying
 
-The stages are `plan`, `link`, `routes`, `build`, then per service
-`push`, `submit` and `observe`. A service is submitted once the services it
-references have settled. `.dockerignore` filters a build's context, and
-private images are pulled with the local Docker credentials.
+The stages are `plan`, `link`, `compare`, `build`, `push` for each service,
+`create`, `deployment` and `services`. `.dockerignore` filters a build's
+context, and private images are pulled with the local Docker credentials.
 
-A failure, an interruption or the five-minute limit stops what is left to
-submit, and work the platform accepted goes on. Each service's `release` block
-says where it got to:
+After `compare`, the deploy names on stderr each declared service or route that
+`loses` a hostname, a public port or its volume, and what the file does not
+declare, which stays. `--destructive` deletes that too: in a terminal it asks once
+for the project's name, and without one, or with `--yes`, it asks nothing
+([when to run it](../SKILL.md#behaviors-to-plan-for)).
 
-| Outcome | Meaning |
+The platform orders the changes: a service waits for the services it references,
+a route for its service. It carries them out even when the CLI is interrupted,
+and tries again what is `blocked`; what is done stays done. The report's
+`change` rows say how far each is, and `uniac deployment show` says it later:
+
+| State | Meaning |
 |---|---|
-| `accepted`, `applied in place` | The platform is making, or has made, the change. |
-| `unchanged` | It already ran this declaration. |
-| `rejected` | Refused; the message says why. |
-| `not attempted` | Never submitted. |
-| `acceptance unconfirmed` | The answer was lost. Read `uniac status` before deploying again. |
+| `completed` | Done. |
+| `in progress` | Being carried out. |
+| `pending` | Waits for the changes named after `waits for`. |
+| `blocked: <reason>` | Cannot go on for now. If the container keeps exiting, deploy a fix. |
+
+If something else changes the project during the build, the deploy compares
+again. A newer deployment, such as another repository's, takes this one's place
+and carries on what it had left, and the CLI follows that one.
 
 ## Deleting
 
@@ -125,9 +135,8 @@ takes longer goes on.
 ## Reading `uniac status`
 
 - `service <name> v<N>` is a service and its newest version, which can still
-  be in progress while earlier versions' instances serve. Without `v<N>`, or
-  with a `state unread` warning after a deploy, its state was not read: run
-  `uniac status <service>`.
+  be in progress while earlier versions' instances serve. Without `v<N>`, its
+  state was not read: run `uniac status <service>`.
 - `status … (1/2)` is replicas observed out of replicas in effect.
 - `instance 5b1e0f8c-3d2a-… healthy, started …`: its key and
   [state](platform.md#instances), then the
@@ -150,12 +159,12 @@ A missing row means that the fact was not read, not that it is absent.
 | 2 `usage` | Wrong invocation, or a delete that was not confirmed. Nothing happened. |
 | 3 `auth` | No valid credential. The user runs `uniac auth login`. An API token that is refused is unknown, deleted or past its end: set another in `UNIAC_ACCESS_TOKEN`. |
 | 4 `not_linked` | No project bound, or it no longer matches. Link it. |
-| 5 `manifest` | `uniac.yaml` is invalid, or a build directory or Dockerfile is missing. `uniac plan` shows the same and exits 1. |
+| 5 `manifest` | `uniac.yaml` is invalid, a build directory or Dockerfile is missing, or the file gives a running service another type. `uniac plan` shows the same and exits 1. |
 | 6 `build` | Docker is not running, or a pull or build failed. |
 | 7 `push` | The image upload failed. With `404 Not Found`, [update the CLI](../SKILL.md#an-outdated-cli-skill-or-file). |
-| 8 `deploy_failed` | The platform refused the request, or a newer deploy superseded the change. The message says why. |
+| 8 `deploy_failed` | The platform refused the request, or a newer deployment or another change set something else for a service or route that this one was still changing. The message says why. |
 | 9 `unreachable` | The platform did not answer. Try again. |
-| 10 `pending` | Still in progress after five minutes. If `uniac status` shows the instances `failed` or `unhealthy`, the containers do not start or keep exiting: read `uniac logs <service>`, then deploy a fix. Otherwise watch `uniac status`, then deploy again for the services `not attempted`. |
+| 10 `pending` | The deployment goes on by itself: no change completed for five minutes, or a service has no instance that takes traffic. If `uniac status` shows the instances `failed` or `unhealthy`, the containers do not start or keep exiting: read `uniac logs <service>`, then deploy a fix. Otherwise watch `uniac deployment show`. |
 | 70 `internal` | Anything else. |
 
 `uniac exec` exits with its command's own code, and like `docker exec` with 125

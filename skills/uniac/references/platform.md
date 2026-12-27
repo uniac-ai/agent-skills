@@ -57,7 +57,7 @@ replica count set in the dashboard, or deleting the service, ends either wait.
 |---|---|
 | A singleton declares a new `name` | A new volume, `<service>.<name>`, holding only `lost+found`. |
 | It declares the name of a volume no service is bound to | The volume is bound again with its data, at the same or another `mount_path`. |
-| The volume is bound to another service, or being deleted | The deploy is refused. |
+| The volume is being deleted | The deploy waits until it is gone, then makes a new one. |
 | A larger `size_gb` | The volume grows while the service runs, with no restart. The container sees the space within seconds, and the larger size is charged from then. |
 | An equal or smaller `size_gb` | No change. |
 | The declaration is removed, or the service deleted | The volume is unbound and keeps its data, as `available`. |
@@ -104,6 +104,6 @@ dump, write a file in the background, read it in parts, and compare checksums.
 https://uniac.ai shows the account to a person:
 `https://uniac.ai/projects/<project name>` a project, with its services, logs,
 a console and usage, and [two pages for domains](domains.md#buying-a-name).
-There, a person can set a replica count, change a public address, grow a volume
-and delete things without `uniac.yaml`. So read `uniac status` before assuming
-that the file is what runs.
+There, a person can set a replica count or a size, change a variable, a public
+address or a hostname, grow a volume and delete things without `uniac.yaml`. So
+read `uniac status` before assuming that the file is what runs.

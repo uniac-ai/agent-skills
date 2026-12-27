@@ -95,23 +95,27 @@ access to their DNS, publishes them exactly as printed:
 |---|---|
 | `domain` | A domain the account has, or is getting. |
 | `hostnames` | 1–10 names: the domain itself or names under it, no wildcard. An account's routes have at most 25 on the account's domains. |
-| `service`, `port` | The service and its listen port. |
+| `service`, `port` | The service and its listen port. The service is one of the file's or another that the project has; `uniac deploy --destructive` takes only one of the file's. |
 | `purge_on_deploy` | `false` keeps the edge's cache when a deploy replaces the service's replicas. `true` when absent. |
 
-`uniac deploy` creates or updates the declared routes before it builds, and
-waits for none of them. `uniac route list` shows where each hostname stands:
+`uniac deploy` creates or updates the declared routes, each after its service,
+and waits for none of their hostnames. `uniac route list` shows where each
+hostname stands:
 
 | State | What to do |
 |---|---|
 | `ready at https://…` | Request it: `ready` says nothing about the application. |
 | `set up at …, but answers 404` | Deploy the service the route names. |
 | `pending` | Wait a few minutes. On an added domain, check that the name resolves only to Uniac. |
-| `refused, the account does not hold …` | Buy or add the domain, or wait until it is `active`. The route then takes the name without another deploy. |
+| `refused, no active domain of the account covers it` | Buy or add the domain, or wait until it is `active`. The route then takes the name without another deploy. |
 | `refused, another route holds it` | One route holds a hostname, the first that named it, in any project. Remove it there. |
-| `refused, it's under a more specific domain …` | Another account holds a name closer to it. |
+| `refused, it's under a domain another account holds` | Another account's domain is the closest one above it. |
 
 `uniac route delete <name>` stops a route's hostnames at once. Taking the route
-out of `uniac.yaml` does not.
+out of `uniac.yaml` does not. A hostname that the file gives to another route
+moves there and stays served, and a route left with none is deleted, so a route is
+renamed by changing its key. A deploy also deletes a route whose service the
+project no longer has.
 
 The list also has a route for each
 [public endpoint](../SKILL.md#making-a-service-public), such as `web-http` at
