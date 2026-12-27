@@ -1,0 +1,164 @@
+# Using the CLI
+
+What the commands print, and what follows from it. Every message and row stands in
+[Output and errors](https://docs.uniac.ai/cli/output.md).
+
+Contents: [before a deploy](#before-a-deploy), [the deploy](#the-deploy),
+[`uniac status`](#uniac-status), [logs](#logs), [exec](#exec),
+[copying data out](#copying-data-out), [deleting](#deleting),
+[API tokens](#api-tokens), [deploys from CI](#deploys-from-ci).
+
+## Before a deploy
+
+```text
+A deploy to project shop changes:
+  service api: new version (env.LOG_LEVEL, env.API_KEY removed, loses public port 5432 (tcp))
+  service web: change in place (replicas)
+  a new version of each other service in uniac.yaml whose build gives another image
+
+`uniac deploy --destructive` also deletes what uniac.yaml doesn't state:
+  service worker  deleted, its volume worker.data is kept
+```
+
+- **`new version`** replaces the service's containers. **`change in place`** keeps them.
+- **`loses` and `removed`** are what the user has now and won't have afterwards. If they
+  didn't ask for that, add it to the file, or ask them.
+- **`Not compared with the running project`** means that nothing of this was checked, and
+  names the reason, such as a folder without a link. Repair that before you deploy: the exit
+  code is 0 all the same.
+- **`--json`** gives the same as `changes`, `losses` and `destructive_deletes`, which are
+  `null` when nothing was compared.
+
+## The deploy
+
+Every image is built and uploaded before anything that runs changes. Then the platform
+carries out one deployment, also when the CLI is stopped. `uniac deployment show` prints
+how far each change is:
+
+| State of a change | Meaning |
+|---|---|
+| `completed` | Done. |
+| `in progress` | Being carried out. |
+| `pending, waits for service db` | A service waits for those that its `env` refers to, and a route for its service. |
+| `blocked: <reason>` | It can't go on. When the container keeps exiting, deploy a fix. Otherwise the platform tries again. |
+
+A project has one deployment at a time. A newer one, from another repository too, takes the
+place of the one under way and carries on what that had left.
+
+## `uniac status`
+
+```text
+service      api  v8
+  status     deploying (2/2)
+  size       1 vCPU, 512 MiB
+  instance   5b1e0f8c-3d2a-4c47-9e61-2f8d7a90c3b4 healthy, started 2026-12-20T09:12:40Z
+  instance   9d02a7b1-6c4e-4f0b-8a35-71d0c2e9b846 starting: no node has room for it
+  endpoint   http  https://api-k3x9.uniac.app → :8080
+  volume     api.data at /data
+
+volume   api.data
+  size   10GiB, growing to 20GiB since 2026-12-27T08:01:10Z
+  state  bound to api
+```
+
+- **`v8`** is the newest version. While it starts, containers of the one before still serve.
+- **`(2/2)`** is how many containers run, of how many should.
+- **`endpoint`** is the address, then the port that the application listens on. An address of
+  `tcp` is as open to the internet as one of `http`.
+- **`hold`** is a reason of the account's, not the application's, why nothing runs:
+  `account_compute_restricted` is a lack of credit, `account_suspended` an unpaid amount.
+- **`growing to`** is a size that isn't there yet. **`available`** is a volume that no service
+  uses; it has its data, and is charged.
+- **A row that is missing** wasn't read. It doesn't mean that the thing isn't there.
+
+| Instance | Meaning |
+|---|---|
+| `starting` | The container starts, or waits. `no node has room for it` waits for a machine with its `memory_mib` free: ask for less, or for fewer replicas. |
+| `healthy` | Its process runs, and it gets new connections. |
+| `unhealthy` | Its process ended, and is started again after a wait of up to 2 minutes. |
+| `failed` | It ended or couldn't start five times in a row. The platform tries again after up to 5 minutes. |
+| `terminating` | It is being stopped, as the old ones are during a deploy. |
+| `unknown` | The platform can't see it now. Look again later. |
+
+## Logs
+
+`uniac logs` begins each line with the first 8 characters of the instance's key, which
+`--instance` takes too. An instance keeps the current run and the one before it, the last 8
+MiB of each. When a deploy, fewer replicas or a move to another machine ends the instance,
+they are gone. So read a failing version's logs before you deploy the next one, and let an
+application that needs them for longer send them elsewhere. `-f` doesn't end by itself: use
+`--tail` and `--since 2026-12-27T14:00:00Z` instead.
+
+## Exec
+
+A command runs as the image's user, with the service's variables, inside its memory: a heavy
+one can get the application killed. It ends with the command's own exit code. 125 is the CLI's
+own failure, 126 and 127 a program that can't be run or isn't there. When the connection
+breaks, look at what the command did before you repeat one that changes data.
+
+What takes longer than 120 seconds runs in the background, with its output in a file:
+
+```sh
+uniac exec api -- sh -c '(python import.py; echo "exit $?") > /tmp/import.log 2>&1 &'
+uniac exec api -- tail -3 /tmp/import.log
+```
+
+## Copying data out
+
+A small database goes straight to a file here. Look at its last lines: output over 16 MiB is
+cut off, with a note on stderr alone.
+
+```sh
+uniac exec db -- pg_dump -U postgres postgres > shop.sql
+```
+
+A larger one is written in the container first, then fetched in parts of 15 MiB, and compared:
+
+```sh
+uniac exec db -- sh -c '(pg_dump -U postgres -Fc postgres -f /tmp/shop.dump; echo "exit $?") > /tmp/dump.log 2>&1 &'
+uniac exec db -- sh -c 'cat /tmp/dump.log; wc -c < /tmp/shop.dump; sha256sum /tmp/shop.dump'
+for part in 0 1 2; do uniac exec db -- dd if=/tmp/shop.dump bs=1M skip=$((part * 15)) count=15; done > shop.dump
+shasum -a 256 shop.dump
+```
+
+It is a copy only once it lies outside Uniac and has been read back.
+
+## Deleting
+
+Each `delete` prints what went. `uniac service delete` and `uniac volume delete` wait until it
+is done, for up to five minutes; after that it goes on by itself, with exit code 10. A volume
+that a service still uses is refused. The name of a deleted project is free again once the
+platform has cleared it.
+
+## API tokens
+
+For CI, and for an agent that runs without its user. A token does what a login does, on every
+project of the account, but it can't change a domain's renewal. Nor can it approve a purchase
+or change payments: those are for a person in the dashboard.
+
+- **Hand it on unseen.** It is printed once, and what is printed lands in your transcript:
+  ```sh
+  token=$(uniac token create ci) && echo "$token" | gh secret set UNIAC_ACCESS_TOKEN
+  ```
+- **One for each place that uses it,** named after it, so that one can be deleted alone.
+- **It ends after 90 days,** or as `--expires 30d` or `--expires never` says.
+- **One that leaked** is deleted with `uniac token delete <name> --silent`, and stops at once.
+  The tokens that it created stay: `uniac token list` shows what created each.
+
+## Deploys from CI
+
+The job needs Docker, the token, and the project's slug. This is a step of a GitHub workflow:
+
+```yaml
+- run: npx -y @uniac/cli@0.3.54 deploy
+  env:
+    UNIAC_ACCESS_TOKEN: ${{ secrets.UNIAC_ACCESS_TOKEN }}
+    UNIAC_PROJECT_URL: "a1b2c3"
+```
+
+- **Name the CLI's version.** Without one, the job takes each new release, which can refuse the
+  file as it is. When its output says that the CLI is deprecated, try the newest with
+  `uniac plan`, then raise the version in the job.
+- **A file with secrets isn't in the repository.** A step before this one writes the whole
+  `uniac.yaml` from a secret of the repository.
+- **Without `--destructive`.** In a job it asks nothing, and it deletes what the file lacks.
