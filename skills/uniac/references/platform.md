@@ -103,12 +103,13 @@ a database `shop` in the service `db`:
 
 ```sh
 printf %s "$OLD_DATABASE_URL" | uniac exec -i db -- sh -c 'cat > /tmp/old'
-uniac exec db -- sh -c '(set -o pipefail; pg_dump "$(cat /tmp/old)" |
-  psql -v ON_ERROR_STOP=1 -U postgres shop; echo "exit $?") > /tmp/copy.log 2>&1 &'
+uniac exec db -- bash -c '(set -o pipefail
+  pg_dump --no-owner --no-acl "$(cat /tmp/old)" | psql -v ON_ERROR_STOP=1 -U postgres shop
+  echo "exit $?") > /tmp/copy.log 2>&1 &'
 ```
 
-`/tmp/copy.log` ends with `exit 0` once all of it is in. Then compare the row
-counts, and delete `/tmp/old`.
+`/tmp/copy.log` ends with `exit 0` once all of it is in, owned by `postgres`.
+Then compare the row counts, and delete `/tmp/old`.
 [Exec](https://docs.uniac.ai/resources/service.md#exec),
 [Terminal](https://docs.uniac.ai/resources/service.md#terminal)
 

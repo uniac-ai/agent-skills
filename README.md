@@ -53,7 +53,9 @@ nothing in it runs by itself. The skill has your agent do the following.
   `uniac.yaml` says, environment variables and any passwords in them included; the
   projects, variables, domains and DNS records your agent sets up; the domain names
   it looks up; and the commands it runs in your containers, with any input it gives
-  them. Your dashboard shows the variables as they are written.
+  them. To move a database to Uniac, it gives the new database's container the
+  address and password of the old one, and the container copies the data from there.
+  Your dashboard shows the variables as they are written.
 - **Keep files on your machine**: the command stores your sign-in in
   `~/.uniac/auth.json` and a record of each deployment in `~/.uniac/store`. When
   `UNIAC_ACCESS_TOKEN` is set, it signs in to Uniac with that instead. Your agent
