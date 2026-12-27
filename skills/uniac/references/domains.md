@@ -5,7 +5,8 @@ holds its domain and a deployed route names it, in either order.
 [Domains and routes](https://docs.uniac.ai/resources/domain.md) has every state and limit.
 
 Contents: [a new name](#a-new-name), [a name that the user has](#a-name-that-the-user-has),
-[the route](#the-route), [where a host name stands](#where-a-host-name-stands),
+[the route](#the-route), [a private address](#a-private-address),
+[where a host name stands](#where-a-host-name-stands),
 [DNS records on a bought name](#dns-records-on-a-bought-name), [the cache](#the-cache),
 [letting a name go](#letting-a-name-go).
 
@@ -69,6 +70,31 @@ all the while. A name two levels below the domain, as `a.b.example.com`, needs a
 `uniac route list` also shows a route for each public port, such as `web-http`. That one
 follows `public_ports`, and is changed there.
 
+## A private address
+
+`access: private`, on a route or on a public port of `type: http`, lets in only who is signed in to
+the account that owns the project. Uniac's edge checks each request, before the service gets it:
+
+| Who asks | What they get |
+|---|---|
+| A person with a browser | The sign-in at uniac.ai, then the page that they wanted. That holds for up to 12 hours, at this host name alone. Another account is refused. |
+| A program with a token | The service's answer. |
+| Everything else, such as a webhook, a monitor, or `curl` as it is | `401`, `sign in with uniac to open this address`. What these call has to be public. |
+
+```sh
+curl --cookie "__Host-uniac-access=$(uniac route token web-http)" https://web-k3x9.uniac.app
+```
+
+- **A token** opens one host name for 12 hours, to whoever has it, so keep it out of files and logs.
+  For a route with several names, `--hostname <name>` says which. Deleting the route ends it early.
+- **A page can't call another private address.** Give a site and the API that it calls one host name.
+- **The service** sees nothing of the sign-in. Its own cookies and `Authorization` arrive as they were
+  sent, and the project's other services call it by name as before, without a token.
+- **The file has to say it.** A CLI before 0.3.55 refuses `access`: update it, in a deploy job too.
+  Without the line the deploy works, and opens the address.
+- **To close an address at once,** deploy that change alone. If the same deploy brings a new version
+  of the service, a route closes only when that version runs.
+
 ## Where a host name stands
 
 | `uniac route list` says | What to do |
@@ -99,8 +125,8 @@ uniac domain record-remove example.com <id> --silent
 
 ## The cache
 
-Uniac's cache stands in front of every host name of a route on the account's domains, and answers
-for the service. What it answers is free, and isn't billed as traffic. It keeps only a response
+Uniac's cache stands in front of every public host name of a route on the account's domains, and
+answers for the service. What it answers is free, and isn't billed as traffic. It keeps only a response
 whose headers give it a lifetime: `CDN-Cache-Control`, for this cache alone, else `Cache-Control`
 with `s-maxage` or `max-age`, else `Expires`. It keeps none with `no-store`, `no-cache`, `private`,
 `Set-Cookie` or `Vary: *`. So give a page that is the same for every visitor a lifetime, and never a
@@ -108,7 +134,7 @@ personal one. `x-cache: HIT` or `MISS` in a response says who answered.
 
 It is emptied by a deploy that replaces the service's containers, unless the route has
 `purge_on_deploy: false`, and by `uniac route purge <route>`. An address under `uniac.app` has no
-cache.
+cache, and neither has a private one.
 
 ## Letting a name go
 

@@ -67,7 +67,8 @@ nothing in it runs by itself. The skill has your agent do the following.
   or ends, after 90 days unless your agent sets another time or none. Your agent
   stores it where it is used, such as your GitHub repository's secrets, along with
   your `uniac.yaml` if that holds secrets, and deletes the token when it leaks or is
-  no longer needed.
+  no longer needed. To reach an address that you keep private, it creates a token for that
+  address alone, which ends after 12 hours.
 - **Read your Uniac account** through the command: the state, logs and variables of
   your services, the files and data in their containers, and, once a session, what
   they cost and the credit left. It tells you when the credit would run out within 14
@@ -86,12 +87,12 @@ nothing in it runs by itself. The skill has your agent do the following.
   searches the forum at community.uniac.ai. Posting there is left to you.
 - **Ask you first**, unless you requested it, before it runs a command that deletes a
   service, a volume, a route, a project or a domain, turns off a domain's renewal,
-  changes a DNS record you already have, makes a volume larger, or opens a database to the
-  internet. If a deployment would take away a service, a public address, a variable, a
-  volume or files written outside one, it keeps that or asks you. Before it buys a domain
-  it always asks. Your card is charged once you approve the purchase at
-  uniac.ai/notifications, and again each year until the renewal is turned off. Only you, on
-  the website, buy credit, subscribe, or turn on auto-reload, which then buys credit by
+  changes a DNS record you already have, makes a volume larger, or opens a database or a
+  private address to the internet. If a deployment would take away a service, a public
+  address, a variable, a volume or files written outside one, it keeps that or asks you.
+  Before it buys a domain it always asks. Your card is charged once you approve the purchase
+  at uniac.ai/notifications, and again each year until the renewal is turned off. Only you,
+  on the website, buy credit, subscribe, or turn on auto-reload, which then buys credit by
   itself.
 
 ## Help
