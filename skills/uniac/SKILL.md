@@ -111,14 +111,14 @@ resources:                          # each key is the resource's name
     type: service
     build: ./web                    # the folder of a Dockerfile
     env: {API_URL: "http://api:8000"}
-    replicas: 2                     # 0 to 4, or to 1 for a singleton; 0 pauses it
+    replicas: 2                     # 0 to 4, or to 1 for a singleton; 0 pauses it; default 1
     public_ports: [{port: 3000, type: http}]   # http, tcp, or one of each
   api:
     type: service
     build: {root: ., context: ., dockerfile: api/Dockerfile, target: release}
     start_command: python serve.py  # in place of ENTRYPOINT and CMD, without a shell
-    vcpu: 2                         # the most each container may use: 1 to 4
-    memory_mib: 1024                # the same: 512 to 16384; past it, it is killed
+    vcpu: 2                         # the most each container may use: 1 to 4, default 1
+    memory_mib: 1024                # the same: 512 to 16384, default 512; past it, it is killed
     env:
       DATABASE_URL: "postgres://postgres:${{db.POSTGRES_PASSWORD}}@db:5432/postgres"
   db:
@@ -185,11 +185,15 @@ Docker. `uniac <command> -h` lists a command's flags.
 
 | Command | What it prints |
 |---|---|
-| `uniac status` | Each service with its newest version, its instances, and why one isn't healthy; then the volumes. While a service is `deploying`, the version in its first line is the one on its way, and a `healthy` instance from before the deploy is still of the version before. Each `endpoint` is an address that the whole internet can open. `uniac status <service>` shows one service. |
+| `uniac status` | Each service with its newest version, its instances, and why one isn't healthy; then the volumes. Each `endpoint` is an address that the whole internet can open. `uniac status <service>` shows one service. |
 | `uniac logs <service>` | What its containers wrote since they started. `--previous` prints the run before, which is the one that crashed. `--tail 200`, `--since <time>` and `--instance <key>` narrow it down. `-f` goes on until it is stopped. |
 | `uniac env <service>` | Its variables. The file sets them; there is no command for that. |
 | `uniac route list` | Each route's host names, and whether they are served. |
 | `uniac usage` (account) | What this month cost by project, and the credit left. `--month 2026-11` and `--project <name>` choose. |
+
+In `uniac status`, `web  v7` names the newest version. **While the service is `deploying`, v7
+is still on its way:** a `healthy` instance that started before the deploy is of v6, and
+answers until one of v7 has started.
 
 **Work inside a container**
 
@@ -286,8 +290,9 @@ and link that one. The user's own domain comes last: `uniac domain add` or `buy`
   taken away; only the size and the replicas stay as they are. A service or a route that
   it doesn't have stays until it is deleted.
 - **What isn't changed is left alone.** The replicas, the public ports and a larger volume
-  change while the containers run. Anything else replaces them. To restart a service,
-  change a variable of it; to go back, deploy the earlier code again.
+  change while the containers run, and a smaller `size_gb` changes nothing. Anything else
+  replaces them. To restart a service, change a variable of it; to go back, deploy the
+  earlier code again.
 - **A `singleton` is down while it is replaced.** A `service` starts its new containers
   beside the old ones and stops those as soon as the new `start_command` has begun, ready
   to answer or not. So both versions use the same data for a while, and a migration in
