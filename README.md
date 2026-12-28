@@ -52,11 +52,14 @@ nothing in it runs by itself. The skill has your agent do the following.
   images, which it builds with Docker or pulls with your Docker logins; what your
   `uniac.yaml` says, environment variables and any passwords in them included; the
   projects, domains and DNS records your agent sets up; the domain names it looks up;
-  and the commands it runs in your containers, with any input it gives them. Your
+  and the commands it runs in your containers, with any input it gives them and what
+  goes through a port of your computer that it connects to a container. Your
   dashboard shows the variables as they are written.
 - **Keep files on your machine**: the command stores your sign-in in
   `~/.uniac/auth.json`. When `UNIAC_ACCESS_TOKEN` is set, it signs in to Uniac
-  with that instead. Your agent copies files and data out of your containers when a
+  with that instead. When you want to reach your containers with your own `ssh`, `scp`
+  or `sftp`, it also keeps a key pair in `~/.uniac/ssh` and adds a line to
+  `~/.ssh/config`. Your agent copies files and data out of your containers when a
   deployment would lose them or you want a copy.
 - **Move your data in**, when you move an application to Uniac: a copy to test with, then
   all of it when you say so, after it stops what writes to the old database. Your new
