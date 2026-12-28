@@ -12,7 +12,7 @@ Contents: [before a deploy](#before-a-deploy), [the deploy](#the-deploy),
 
 ```text
 A deploy to project shop changes:
-  service api: new version (env.LOG_LEVEL, env.API_KEY removed, loses public port 5432 (tcp))
+  service api: new version (env.API_KEY removed, env.LOG_LEVEL, public_ports removed, loses public port 5432 (tcp))
   service web: change in place (replicas)
   a new version of each other service in uniac.yaml whose build gives another image
 
@@ -29,7 +29,7 @@ A deploy to project shop changes:
   names the reason, such as a folder without a link. Repair that before you deploy: the exit
   code is 0 all the same.
 - **`--json`** gives the same as `changes`, `losses` and `destructive_deletes`, which are
-  `null` when nothing was compared.
+  `null` when nothing was compared. It lists a removed field without saying `removed`.
 
 ## The deploy
 
