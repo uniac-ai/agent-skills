@@ -128,8 +128,7 @@ reference to it isn't possible.
 
 ```sh
 uniac project create shop-staging
-uniac project list                          # prints its slug
-UNIAC_PROJECT_URL=<slug> uniac deploy       # the folder stays linked to the real one
+uniac deploy --project shop-staging         # the folder stays linked to the real one
 ```
 
 It gets its own services, addresses and empty volumes. Values that differ, such as keys,
