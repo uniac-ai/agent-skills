@@ -160,7 +160,7 @@ or change payments: those are for a person in the dashboard.
 The job needs Docker, the token, and the project's slug. This is a step of a GitHub workflow:
 
 ```yaml
-- run: npx -y @uniac/cli@0.3.56 deploy
+- run: npx -y @uniac/cli@0.3.57 deploy
   env:
     UNIAC_ACCESS_TOKEN: ${{ secrets.UNIAC_ACCESS_TOKEN }}
     UNIAC_PROJECT_URL: "a1b2c3"

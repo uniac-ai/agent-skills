@@ -206,10 +206,10 @@ A service during a deploy, in `uniac status`:
 ```text
 service      web  v7                               # the newest version, still on its way
   status     deploying (1/1)                       # one container runs, of one that should
-  instance   5b1e0f8c-3d2a-4c47-9e61-2f8d7a90c3b4 healthy, started 2026-12-20T09:12:40Z
-                                                   # from before the deploy: of v6, and answers
-  instance   9d02a7b1-6c4e-4f0b-8a35-71d0c2e9b846 starting: no node has room for it
-                                                   # of v7; once it is healthy, the other one stops
+  instance   5b1e0f8c-3d2a-4c47-9e61-2f8d7a90c3b4 v6 healthy, started 2026-12-20T09:12:40Z
+                                                   # from before the deploy, and answers
+  instance   9d02a7b1-6c4e-4f0b-8a35-71d0c2e9b846 v7 starting: no node has room for it
+                                                   # once it is healthy, the other one stops
   endpoint   http  https://web-k3x9.uniac.app → :3000
 ```
 
@@ -241,7 +241,7 @@ service      web  v7                               # the newest version, still o
 | `uniac domain records`, `record-add`, `record-remove` | The DNS records of a bought name, as for mail. |
 | `uniac domain auto-renew <name> off` | Lets a bought name go at the end of its year. |
 | `uniac route purge <route>` | Empties Uniac's cache in front of a route. |
-| `uniac route token <route>` | Prints a token that lets a program, you too, in to a private address: `curl --cookie "__Host-uniac-access=$(uniac route token web-http)" https://web-k3x9.uniac.app` |
+| `uniac route token <route>` | Prints a token that lets a program, you too, in to a private address: `curl --cookie "__Host-uniac-access=$(uniac route token web-http)" https://web-k3x9.uniac.app`. It ends after 12 hours, or after what `--expires` says, from `1h` to `30d`. |
 
 **The account**
 

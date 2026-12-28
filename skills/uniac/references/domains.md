@@ -85,8 +85,9 @@ the account that owns the project. Uniac's edge checks each request, before the 
 curl --cookie "__Host-uniac-access=$(uniac route token web-http)" https://web-k3x9.uniac.app
 ```
 
-- **A token** opens one host name for 12 hours, to whoever has it, so keep it out of files and logs.
-  For a route with several names, `--hostname <name>` says which. Deleting the route ends it early.
+- **A token** opens one host name for 12 hours, or for what `--expires` says, from `1h` to `30d`. It
+  does so for whoever has it, so keep it out of files and logs. For a route with several names,
+  `--hostname <name>` says which. Deleting the route ends it early.
 - **A page can't call another private address.** Give a site and the API that it calls one host name.
 - **The service** sees nothing of the sign-in. Its own cookies and `Authorization` arrive as they were
   sent, and the project's other services call it by name as before, without a token.
