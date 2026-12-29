@@ -157,13 +157,12 @@ or change payments: those are for a person in the dashboard.
 
 ## Deploys from CI
 
-The job needs Docker, the token, and the project's slug. This is a step of a GitHub workflow:
+The job needs Docker, the token, and the project's name. This is a step of a GitHub workflow:
 
 ```yaml
-- run: npx -y @uniac/cli@0.3.57 deploy
+- run: npx -y @uniac/cli@0.3.58 deploy --project shop
   env:
     UNIAC_ACCESS_TOKEN: ${{ secrets.UNIAC_ACCESS_TOKEN }}
-    UNIAC_PROJECT_URL: "a1b2c3"
 ```
 
 - **Name the CLI's version.** Without one, the job takes each new release, which can refuse the

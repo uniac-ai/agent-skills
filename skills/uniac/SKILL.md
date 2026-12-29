@@ -5,7 +5,7 @@ description: "Build, run and operate web apps, websites, agents, databases and b
 
 # Uniac
 
-Skill version 0.0.20.
+Skill version 0.0.21.
 
 ## What Uniac does
 
@@ -105,7 +105,7 @@ account
 | Staging | A second project from the same files, with its own data and addresses. |
 | Several folders with a `uniac.yaml` each | A `workspace` in the root's file. They deploy together, to one project. |
 | Several repositories that make one system | One project that each deploys to, each with names of its own. None uses `--destructive`, which would delete what the others have. |
-| Deploys from CI | A job with Docker that runs `npx -y @uniac/cli@<version> deploy`, with an API token and the project's slug in its environment. |
+| Deploys from CI | A job with Docker that runs `npx -y @uniac/cli@<version> deploy --project <name>`, with an API token in its environment. |
 
 ## uniac.yaml
 
@@ -162,12 +162,12 @@ resources:                          # each key is the resource's name
 `npm install -g @uniac/cli` installs it, with Node 18 or later. Only `uniac deploy` needs
 Docker. `uniac <command> -h` lists a command's flags.
 
-- **The project.** A command on a project looks for `uniac.yaml` in this folder and those
-  above it, and acts on the project that is linked there, in `.uniac/deploy.json`.
-  `UNIAC_PROJECT_URL=<slug>` in front of a command names another project for that command
-  alone. With neither, it stops with exit code 4; only `uniac plan` goes on, and compares the
-  file with nothing. In the tables below, **account** marks the commands that act on the
-  account instead, from any folder.
+- **The project.** `--project <name>` says which one a command acts on, from any folder; only
+  `deploy` and `plan` need a `uniac.yaml` there. Without it, that is the project that
+  `UNIAC_PROJECT_URL` names, or else the one that is linked, in `.uniac/deploy.json` beside
+  the `uniac.yaml` of this folder or one above it. With none of them, the command stops; only
+  `uniac plan` goes on, and compares the file with nothing. In the tables below, **account**
+  marks the commands that act on the account instead.
 - **The credential** is the API token in `UNIAC_ACCESS_TOKEN` if there is one, else the
   stored login.
 - **Without a terminal,** as for you, a `delete` command needs `--silent`. It answers the
@@ -258,7 +258,7 @@ The exit codes of `uniac deploy`, most of which the other commands share:
 | 0 | Done: the containers run, and pass their `health_check`. | Request the application's address. |
 | 2 | The command isn't written right. | `uniac <command> -h` |
 | 3 | No valid credential. | `uniac auth login`, or another API token. |
-| 4 | No project is linked. | `uniac link`, or `UNIAC_PROJECT_URL`. |
+| 4 | No project is linked or named, or the account has none of that name. | `uniac project list`, then `uniac link` or `--project <name>`. |
 | 5 | The file is wrong, or a folder that it names is missing. | Correct what the message names. `uniac plan` says the same, with exit code 1. |
 | 6 | Docker isn't running, or a build failed. | Start it, or repair the build. |
 | 7, 9 | An upload failed, or the platform didn't answer. | Run it again. |
