@@ -164,17 +164,16 @@ and its start command, listening on `0.0.0.0`.
 2. **Describe it** and deploy it beside the old one, which keeps serving. Test it at its
    `uniac.app` address, with a copy of the data.
 3. **Move the data** when the user says so. Try it once while the old one still serves, which
-   shows how long it takes. Then stop what writes to the old database, and let the new one,
-   still empty, fetch it from there. The new Postgres is of the same version or a newer one,
-   and its volume has room for the data and a compressed copy. The old address, password and
-   all, comes from a variable of your shell:
+   shows how long it takes. Then stop what writes to the old database, and let the new one
+   fetch it from there. The new Postgres is of the same version or a newer one. The old
+   address, password and all, comes from a variable of your shell:
    ```sh
-   printf %s "$OLD_DATABASE_URL" | uniac exec -i db -- sh -c 'cat > /tmp/old'
-   uniac exec db -- sh -c '(cd /var/lib/postgresql/data && pg_dump "$(cat /tmp/old)" -Fc -f old.dump && pg_restore -U postgres -d postgres -e --no-owner --no-acl old.dump; echo "exit $?") > /tmp/copy.log 2>&1 &'
-   uniac exec db -- tail -3 /tmp/copy.log      # until its last line is `exit 0`
+   printf %s "$OLD_DATABASE_URL" | uniac ssh db 'pg_dump "$(cat)" -Fc | pg_restore -U postgres -d postgres -1 --no-owner --no-acl'
    ```
+   It goes in whole or not at all, so run it again after a break. To replace a trial's copy,
+   add `--clean --if-exists`, and never once the application writes to the new database.
    Everything in it then belongs to `postgres`. Compare the number of rows on both sides
-   before you go on, and remove `old.dump` and `/tmp/old`.
+   before you go on.
 4. **Move the domain last,** as [a live site](domains.md#a-name-that-the-user-has) does.
 5. **Keep the old host** until the user has seen the new one work, and says that it can go.
 

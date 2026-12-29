@@ -4,7 +4,7 @@ What the commands print, and what follows from it. Every message and row stands 
 [Output and errors](https://docs.uniac.ai/cli/output.md).
 
 Contents: [before a deploy](#before-a-deploy), [the deploy](#the-deploy),
-[`uniac status`](#uniac-status), [logs](#logs), [exec](#exec),
+[`uniac status`](#uniac-status), [logs](#logs),
 [copying data out](#copying-data-out), [deleting](#deleting),
 [API tokens](#api-tokens), [deploys from CI](#deploys-from-ci).
 
@@ -86,7 +86,7 @@ volume   db.data
 A `health_check` is asked every second until it first passes, then every 10 seconds. From
 then on, 3 failures in a row keep new connections away until it passes again, and 6 start
 the container again. One that hasn't passed 5 minutes after its start is started again too,
-over and over, and charged like any other. `uniac exec` works in it meanwhile. These numbers
+over and over, and charged like any other. `uniac ssh` works in it meanwhile. These numbers
 are fixed.
 
 ## Logs
@@ -98,39 +98,18 @@ they are gone. So read a failing version's logs before you deploy the next one, 
 application that needs them for longer send them elsewhere. `-f` doesn't end by itself: use
 `--tail` and `--since 2026-12-27T14:00:00Z` instead.
 
-## Exec
-
-A command runs as the image's user, with the service's variables, inside its memory: a heavy
-one can get the application killed. It ends with the command's own exit code. 125 is the CLI's
-own failure, 126 and 127 a program that can't be run or isn't there. When the connection
-breaks, look at what the command did before you repeat one that changes data.
-
-What takes longer than 120 seconds runs in the background, with its output in a file:
-
-```sh
-uniac exec api -- sh -c '(python import.py; echo "exit $?") > /tmp/import.log 2>&1 &'
-uniac exec api -- tail -3 /tmp/import.log
-```
-
 ## Copying data out
 
-A small database goes straight to a file here. Look at its last lines: output over 16 MiB is
-cut off, with a note on stderr alone.
+A database's dump or a folder goes straight to a file here, however large. It is whole if the
+exit code is 0:
 
 ```sh
-uniac exec db -- pg_dump -U postgres postgres > shop.sql
+uniac ssh db pg_dump -U postgres -Fc postgres > shop.dump
+uniac ssh api tar -C /data/uploads -cz . > uploads.tgz
 ```
 
-A larger one is written to the volume first, then fetched in parts of 15 MiB, and compared:
-
-```sh
-uniac exec db -- sh -c '(cd /var/lib/postgresql/data && pg_dump -U postgres -Fc postgres -f shop.dump; echo "exit $?") > /tmp/dump.log 2>&1 &'
-uniac exec db -- sh -c 'cat /tmp/dump.log; cd /var/lib/postgresql/data; wc -c < shop.dump; sha256sum shop.dump'
-for part in 0 1 2; do uniac exec db -- dd if=/var/lib/postgresql/data/shop.dump bs=1M skip=$((part * 15)) count=15; done > shop.dump
-shasum -a 256 shop.dump
-```
-
-It is a copy only once it lies outside Uniac and has been read back.
+A database in use leaves as a dump: its file, copied while it is written to, can be broken.
+Either is a copy only once it lies outside Uniac and has been read back.
 
 ## Deleting
 
@@ -151,16 +130,21 @@ or change payments: those are for a person in the dashboard.
   ```
 - **One for each place that uses it,** named after it, so that one can be deleted alone.
 - **It ends after 90 days,** or as `--expires 30d` or `--expires never` says.
-- **One that leaked, or has no more use,** goes with `uniac token delete <name> --silent`,
-  and stops at once. The tokens that it created stay: `uniac token list` shows what created
-  each.
+- **One that has no more use** goes with `uniac token delete <name> --silent`. It stops at
+  once, except over SSH: it can open a connection for 5 more minutes, and what is open then
+  can last up to 90 minutes longer. The tokens that it created stay: `uniac token list` shows
+  what created each.
+- **After a leak,** delete it and every token that it created, and tell the user: whoever had
+  it could read every variable and file. Once the 5 minutes are over, change the secrets with
+  the user, and deploy. Each service needs a new version, also one without a secret: that
+  ends what the token left running there.
 
 ## Deploys from CI
 
 The job needs Docker, the token, and the project's name. This is a step of a GitHub workflow:
 
 ```yaml
-- run: npx -y @uniac/cli@0.3.58 deploy --project shop
+- run: npx -y @uniac/cli@0.3.59 deploy --project shop
   env:
     UNIAC_ACCESS_TOKEN: ${{ secrets.UNIAC_ACCESS_TOKEN }}
 ```

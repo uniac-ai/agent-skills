@@ -5,7 +5,7 @@ description: "Build, run and operate web apps, websites, agents, databases and b
 
 # Uniac
 
-Skill version 0.0.21.
+Skill version 0.0.22.
 
 ## What Uniac does
 
@@ -98,7 +98,7 @@ account
 | A database, cache or queue | `type: singleton` from the public image, with a volume for what must stay, and no public port. |
 | Files that users upload | One file store that the application calls: a `type: singleton` with a volume, or a store outside Uniac. |
 | An agent that keeps its workspace | `type: singleton` with a volume where it works, one for each agent. |
-| A script that runs once | `uniac exec` in a container that runs already. As a service, it would start again each time it ends. |
+| A script that runs once | `uniac ssh` in a container that runs already. As a service, it would start again each time it ends. |
 | The user's own domain | A domain and a `type: route`. |
 | A dashboard or tool that only the user opens | A web app whose public port or route has `access: private`. |
 | Something other than HTTP from outside | A public port of `type: tcp`. |
@@ -172,6 +172,8 @@ Docker. `uniac <command> -h` lists a command's flags.
   stored login.
 - **Without a terminal,** as for you, a `delete` command needs `--silent`. It answers the
   question that a person would get, so use it only for what the user asked to delete.
+- **PowerShell** has no `<`, and before 7.4 its `>` changes a program's bytes. There, run a
+  line with either as `cmd /c "…"`.
 - **Before the first command of a session,** run this whole line. It prints your CLI's
   version, the newest one, and the newest `Skill version`:
   ```sh
@@ -217,9 +219,10 @@ service      web  v7                               # the newest version, still o
 
 | Command | What it does |
 |---|---|
-| `uniac exec <service> -- ls /data` | Runs one command there and ends with its exit code. It has no shell of its own: for a pipe or a variable, `-- sh -c '…'`. With several instances, `--instance <key>` picks one. |
-| `uniac exec -i db -- psql -U postgres < fix.sql` | The same, with a local file or a pipe as its input. |
-| `uniac exec -it <service> -- sh` | A shell for a person at a terminal. |
+| `uniac ssh <service> ls /data` | Runs one command there and ends with its exit code. A pipe or a variable goes in quotes, as one argument: `uniac ssh api 'echo $PORT'`. Input and output can be files here: `uniac ssh db psql -U postgres < fix.sql`. With several instances, `--instance <key>` picks one. |
+| `uniac ssh db -N -L 5433:localhost:5432` | Leads `localhost:5433` here to the database, without a public port, until it is stopped. |
+| `uniac ssh <service>` | A shell for a person at a terminal. |
+| `uniac ssh --config` | For a user who wants their own `ssh`, `scp` and `sftp` to reach a container, as `<key>@ssh.uniac.ai` with the whole key from `uniac status`. It adds a line to their `~/.ssh/config`. |
 
 **Delete**
 
@@ -329,7 +332,7 @@ and link that one. The user's own domain comes last: `uniac domain add` or `buy`
 - **`uniac plan` doesn't know what is in a container.** It names a volume that a service
   loses, but not the files that go with the containers it replaces. So look in the code
   for what the application writes outside its volume, uploads for example, and before the
-  deploy, copy out with `uniac exec` what the user needs of it, or ask.
+  deploy, [copy out](references/cli.md#copying-data-out) what the user needs of it, or ask.
 
 ### A health check
 
@@ -352,16 +355,23 @@ listens, and also when it hangs.
   every 5 minutes, and the deploy ends with exit code 10. So try the path first in a
   container that runs, with a program that its image has, and at the service's name, since
   `localhost` can answer where the check fails:
-  `uniac exec api -- wget -qO- http://api:8000/health`.
+  `uniac ssh api wget -qO- http://api:8000/health`.
 - **It needs CLI 0.3.56 or later,** in a deploy job too.
 
 ### Inside a container
 
-`uniac exec` is a short call: it ends at 120 seconds, takes 1 MiB of input, and returns
-16 MiB. What it starts in the background goes on. So run long work there in the
-background, with its output and exit code in a file that you read later. A database
-fetches its copy from the old host itself, without an address of its own; a large file
-leaves in parts.
+`uniac ssh`, from CLI 0.3.59 on, runs a command as the image's user, with the service's
+variables and inside its memory: a heavy one can get the application killed. What it reads
+and writes can be of any size, and it can run for up to 24 hours. When its connection
+breaks, as an update of Uniac can make it, the command is stopped. So long work that can't
+simply begin again gets a session of its own, with its output and exit code in a file:
+
+```sh
+uniac ssh api 'setsid sh -c "./import.sh; echo exit \$?" > /tmp/import.log 2>&1 &'
+```
+
+Exit code 255 is uniac's own or a broken connection's: look at what the command did before
+you repeat one that changes data. [SSH](https://docs.uniac.ai/resources/service.md#ssh)
 
 ### Money
 
