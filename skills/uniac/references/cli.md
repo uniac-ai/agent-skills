@@ -23,6 +23,8 @@ A deploy to project shop changes:
 - **`new version`** replaces the service's containers. **`change in place`** keeps them.
 - **`loses` and `removed`** are what the user has now and won't have afterwards. If they
   didn't ask for that, add it to the file, or ask them.
+- **`access` or `public_ports`** can mean that a private address opens. So see in
+  `uniac route list` which ones are private now, and that the file says so too.
 - **`Not compared with the running project`** means that nothing of this was checked, and
   names the reason, such as a folder without a link. Repair that before you deploy: the exit
   code is 0 all the same.
@@ -64,8 +66,8 @@ volume   db.data
 ```
 
 - **`(1/1)`** is how many containers run, of how many should.
-- **`endpoint`** is the address, then the port that the application listens on. An address of
-  `tcp` is as open to the internet as one of `http`.
+- **`endpoint`** is the address, then the port that the application listens on. It is
+  open to the whole internet, one of `tcp` too, unless `uniac route list` says `private`.
 - **`hold`** is a reason of the account's, not the application's, why nothing runs:
   `account_compute_restricted` is a lack of credit, `account_suspended` an unpaid amount.
 - **`growing to`** is a size that isn't there yet. **`available`** is a volume that no service
@@ -152,7 +154,7 @@ or change payments: those are for a person in the dashboard.
 The job needs Docker, the token, and the project's slug. This is a step of a GitHub workflow:
 
 ```yaml
-- run: npx -y @uniac/cli@0.3.54 deploy
+- run: npx -y @uniac/cli@0.3.55 deploy
   env:
     UNIAC_ACCESS_TOKEN: ${{ secrets.UNIAC_ACCESS_TOKEN }}
     UNIAC_PROJECT_URL: "a1b2c3"
