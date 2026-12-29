@@ -30,7 +30,7 @@ codex plugin marketplace add uniac-ai/agent-skills
 codex plugin add uniac@uniac
 ```
 
-In Cursor and other agents:
+In Grok Build (formerly Cursor) and other agents:
 
 ```sh
 npx -y skills@1.5.15 add uniac-ai/agent-skills -g
@@ -68,7 +68,7 @@ nothing in it runs by itself. The skill has your agent do the following.
   stores it where it is used, such as your GitHub repository's secrets, along with
   your `uniac.yaml` if that holds secrets, and deletes the token when it leaks or is
   no longer needed. To reach an address that you keep private, it creates a token for that
-  address alone, which ends after 12 hours.
+  address alone, which ends after 12 hours unless your agent sets another time.
 - **Read your Uniac account** through the command: the state, logs and variables of
   your services, the files and data in their containers, and, once a session, what
   they cost and the credit left. It tells you when the credit would run out within 14
@@ -77,8 +77,9 @@ nothing in it runs by itself. The skill has your agent do the following.
   workflow.
 - **Write files in your project**: `uniac.yaml`, which describes the application,
   `.uniac/deploy.json`, which names the project it deploys to, a Dockerfile where
-  one is missing, the version of the command wherever your project names it, CI
-  included, and the changes to your code that a deployment or a fix needs.
+  one is missing, a CI job that deploys the application when you want one, the version
+  of the command wherever your project names it, CI included, and the changes to your
+  code that a deployment, its health check or a fix needs.
 - **Publish DNS records at your DNS provider**, if you gave it access, when you add a
   domain you own to Uniac.
 - **Read public pages**: the documentation at docs.uniac.ai, the prices at
