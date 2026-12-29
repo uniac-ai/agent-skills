@@ -51,41 +51,48 @@ nothing in it runs by itself. The skill has your agent do the following.
   keeps up to date without asking. The command sends Uniac your application's
   images, which it builds with Docker or pulls with your Docker logins; what your
   `uniac.yaml` says, environment variables and any passwords in them included; the
-  projects, variables, domains and DNS records your agent sets up; the domain names
-  it looks up; and the commands it runs in your containers, with any input it gives
-  them. Your dashboard shows the variables as they are written.
+  projects, domains and DNS records your agent sets up; the domain names it looks up;
+  and the commands it runs in your containers, with any input it gives them. Your
+  dashboard shows the variables as they are written.
 - **Keep files on your machine**: the command stores your sign-in in
   `~/.uniac/auth.json`. When `UNIAC_ACCESS_TOKEN` is set, it signs in to Uniac
   with that instead. Your agent copies files and data out of your containers when a
   deployment would lose them or you want a copy.
+- **Move your data in**, when you move an application to Uniac: a copy to test with, then
+  all of it when you say so, after it stops what writes to the old database. Your new
+  database's container gets the address and password of the old one, and copies the data
+  from there.
 - **Create API tokens for your account**, when CI deploys your application or an
   agent works without you. A token acts for your whole account until it is deleted
   or ends, after 90 days unless your agent sets another time or none. Your agent
-  stores it where it is used, such as your GitHub repository's secrets, and deletes
-  it when it leaks or is no longer needed.
+  stores it where it is used, such as your GitHub repository's secrets, along with
+  your `uniac.yaml` if that holds secrets, and deletes the token when it leaks or is
+  no longer needed.
 - **Read your Uniac account** through the command: the state, logs and variables of
-  your services, and, once a session, what they cost and the credit left. It tells
-  you when the credit would run out within 14 days.
+  your services, the files and data in their containers, and, once a session, what
+  they cost and the credit left. It tells you when the credit would run out within 14
+  days.
 - **Read the output of a job that deploys your application**, such as a GitHub
-  workflow, after it pushes a change that starts one.
+  workflow.
 - **Write files in your project**: `uniac.yaml`, which describes the application,
   `.uniac/deploy.json`, which names the project it deploys to, a Dockerfile where
   one is missing, the version of the command wherever your project names it, CI
-  included, and the changes to your code that a fix you asked for needs.
+  included, and the changes to your code that a deployment or a fix needs.
 - **Publish DNS records at your DNS provider**, if you gave it access, when you add a
   domain you own to Uniac.
 - **Read public pages**: the documentation at docs.uniac.ai, the prices at
   uniac.ai, npm for the newest version of the command, and this repository for the
   newest version of the skill. When the documentation doesn't settle a failure, it
-  searches the forum at community.uniac.ai, and it posts there only if you
-  connected it to the forum with your account.
+  searches the forum at community.uniac.ai. Posting there is left to you.
 - **Ask you first**, unless you requested it, before it runs a command that deletes a
-  service, a volume, a route, a project or a domain, turns off a domain's renewal, or
-  changes a DNS record you already have. What a deployment would take away, such as a
-  public address, a variable or files written outside a volume, it keeps or asks you
-  about. Before it buys a domain it always asks. Your card is charged once you
-  approve the purchase at uniac.ai/approvals, and again each year until the renewal
-  is turned off. Credit and subscriptions are bought on the website, by you.
+  service, a volume, a route, a project or a domain, turns off a domain's renewal,
+  changes a DNS record you already have, makes a volume larger, or opens a database to the
+  internet. If a deployment would take away a service, a public address, a variable, a
+  volume or files written outside one, it keeps that or asks you. Before it buys a domain
+  it always asks. Your card is charged once you approve the purchase at
+  uniac.ai/notifications, and again each year until the renewal is turned off. Only you, on
+  the website, buy credit, subscribe, or turn on auto-reload, which then buys credit by
+  itself.
 
 ## Help
 
