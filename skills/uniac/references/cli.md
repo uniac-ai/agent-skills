@@ -130,9 +130,14 @@ or change payments: those are for a person in the dashboard.
   ```
 - **One for each place that uses it,** named after it, so that one can be deleted alone.
 - **It ends after 90 days,** or as `--expires 30d` or `--expires never` says.
-- **One that leaked, or has no more use,** goes with `uniac token delete <name> --silent`,
-  and stops at once. The tokens that it created stay: `uniac token list` shows what created
-  each.
+- **One that has no more use** goes with `uniac token delete <name> --silent`. It stops at
+  once, except over SSH: it can open a connection for 5 more minutes, and what is open then
+  can last up to 90 minutes longer. The tokens that it created stay: `uniac token list` shows
+  what created each.
+- **After a leak,** delete it and every token that it created, and tell the user: whoever had
+  it could read every variable and file. Once the 5 minutes are over, change the secrets with
+  the user, and deploy. Each service needs a new version, also one without a secret: that
+  ends what the token left running there.
 
 ## Deploys from CI
 
