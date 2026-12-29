@@ -69,9 +69,11 @@ nothing in it runs by itself. The skill has your agent do the following.
   agent works without you. A token acts for your whole account until it is deleted
   or ends, after 90 days unless your agent sets another time or none. Your agent
   stores it where it is used, such as your GitHub repository's secrets, along with
-  your `uniac.yaml` if that holds secrets, and deletes the token when it leaks or is
-  no longer needed. To reach an address that you keep private, it creates a token for that
-  address alone, which ends after 12 hours unless your agent sets another time.
+  your `uniac.yaml` if that holds secrets, and deletes the token when it is no longer
+  needed. When one leaks, your agent deletes it and the tokens created with it, changes
+  your application's secrets with you, and deploys every service again. To reach an
+  address that you keep private, it creates a token for that address alone, which ends
+  after 12 hours unless your agent sets another time.
 - **Read your Uniac account** through the command: the state, logs and variables of
   your services, the files and data in their containers, and, once a session, what
   they cost and the credit left. It tells you when the credit would run out within 14
