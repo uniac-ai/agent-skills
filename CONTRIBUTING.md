@@ -29,9 +29,9 @@ answers and stays inside the skill, that documentation links name a page's
 Markdown, and that the `skills` installer, pinned for Node 18, finds the skill by its
 name.
 
-`SKILL.md` states its `Skill version` at the top. Agents compare it with the one
-on `main` to learn that their copy is outdated, so a change under `skills/` raises
-its last number. On a pull request, CI checks that it did.
+`SKILL.md` states its `Skill version` at the top, which says which copy somebody
+has, so a change under `skills/` raises its last number. On a pull request, CI
+checks that it did.
 
 The README says what the skill has an agent run, read, write and send. A change
 to any of those changes the README with it.

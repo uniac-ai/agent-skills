@@ -2,7 +2,7 @@
 
 A **domain** belongs to the account, a **route** to a project. A name works once the account
 holds its domain and a deployed route names it, in either order.
-[Domains and routes](https://docs.uniac.ai/resources/domain.md) has every state and limit.
+[Domains and routes](https://docs.uniac.ai/resources/domain.md) has the exact states and limits.
 
 Contents: [a new name](#a-new-name), [a name that the user has](#a-name-that-the-user-has),
 [the route](#the-route), [a private address](#a-private-address),
@@ -91,8 +91,8 @@ curl --cookie "__Host-uniac-access=$(uniac route token web-http)" https://web-k3
 - **A page can't call another private address.** Give a site and the API that it calls one host name.
 - **The service** sees nothing of the sign-in. Its own cookies and `Authorization` arrive as they were
   sent, and the project's other services call it by name as before, without a token.
-- **The file has to say it.** A CLI before 0.3.55 refuses `access`: update it, in a deploy job too.
-  Without the line the deploy works, and opens the address.
+- **The file has to say it.** It takes CLI 0.3.55 or later, in a deploy job too: an older one
+  refuses `access`. Without the line the deploy works, and opens the address.
 - **To close an address at once,** deploy that change alone. If the same deploy brings a new version
   of the service, a route closes only when that version runs.
 

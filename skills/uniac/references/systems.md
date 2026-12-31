@@ -127,8 +127,7 @@ reference to it isn't possible.
 ## Staging
 
 ```sh
-uniac project create shop-staging
-uniac deploy --project shop-staging         # the folder stays linked to the real one
+uniac deploy --project shop-staging --create-if-missing   # the folder stays linked to the real one
 ```
 
 It gets its own services, addresses and empty volumes. Values that differ, such as keys,
@@ -144,7 +143,7 @@ served in only one project: give staging another, or its `uniac.app` address.
 | `command`, `entrypoint` | `start_command`, which replaces both |
 | `environment` | `env`. `${KEY}` isn't filled in: write the value |
 | `ports: ["8080:80"]` | `public_ports: [{port: 80, type: http}]`, only for what the internet may open |
-| `ports: ["127.0.0.1:5432:5432"]`, `expose` | nothing: services reach each other on every port |
+| `ports: ["127.0.0.1:5432:5432"]`, `expose` | nothing: services reach each other on every port, over TCP alone |
 | a named volume | an entry of `volumes`, with a size |
 | a folder of the computer, such as `./conf:/etc/app` | `COPY` it into the image |
 | a volume that several services share | one of them holds it, and the others call that one |
@@ -159,8 +158,9 @@ and its start command, listening on `0.0.0.0`.
 ## Moving an application in
 
 1. **Ask the user** what the files can't tell: which data moves and how large it is, how long
-   the site may be down, which secrets it needs, who runs the domain's DNS, and whether
-   the cost and the account's credit are fine with them.
+   the site may be down, which secrets it needs, who runs the domain's DNS, whether the cost
+   and the account's credit are fine with them, and whether the new database may get the old
+   one's address and password, to copy the data from there.
 2. **Describe it** and deploy it beside the old one, which keeps serving. Test it at its
    `uniac.app` address, with a copy of the data.
 3. **Move the data** when the user says so. Try it once while the old one still serves, which

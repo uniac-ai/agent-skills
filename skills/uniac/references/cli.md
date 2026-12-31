@@ -26,8 +26,8 @@ A deploy to project shop changes:
 - **`access` or `public_ports`** can mean that a private address opens. So see in
   `uniac route list` which ones are private now, and that the file says so too.
 - **`Not compared with the running project`** means that nothing of this was checked, and
-  names the reason, such as a folder without a link. Repair that before you deploy: the exit
-  code is 0 all the same.
+  names the reason. Repair that before you deploy. For a folder without a link the exit code
+  is 0 all the same.
 - **`--json`** gives the same as `changes`, `losses` and `destructive_deletes`, which are
   `null` when nothing was compared. It lists a removed field without saying `removed`.
 
@@ -124,7 +124,8 @@ For CI, and for an agent that runs without its user. A token does what a login d
 project of the account, but it can't change a domain's renewal. Nor can it approve a purchase
 or change payments: those are for a person in the dashboard.
 
-- **Hand it on unseen.** It is printed once, and what is printed lands in your transcript:
+- **Ask the user before you create one,** and name the place that will keep it. It is printed
+  once, and what is printed lands in your transcript, so hand it on directly:
   ```sh
   token=$(uniac token create ci) && echo "$token" | gh secret set UNIAC_ACCESS_TOKEN
   ```
@@ -144,7 +145,7 @@ or change payments: those are for a person in the dashboard.
 The job needs Docker, the token, and the project's name. This is a step of a GitHub workflow:
 
 ```yaml
-- run: npx -y @uniac/cli@0.3.59 deploy --project shop
+- run: npx -y @uniac/cli@0.3.63 deploy --project shop --create-if-missing
   env:
     UNIAC_ACCESS_TOKEN: ${{ secrets.UNIAC_ACCESS_TOKEN }}
 ```
@@ -154,4 +155,8 @@ The job needs Docker, the token, and the project's name. This is a step of a Git
   `uniac plan`, then raise the version in the job.
 - **A file with secrets isn't in the repository.** A step before this one writes the whole
   `uniac.yaml` from a secret of the repository.
+- **`--create-if-missing`** creates the project in the first run. A name that is written wrong
+  creates another one, so take it from `uniac project list` when the project is there.
+- **An image from a private registry,** in the file or in a Dockerfile's `FROM`, needs a
+  `docker login` to it in a step before this one. Uniac itself needs no sign-in to it.
 - **Without `--destructive`.** In a job it asks nothing, and it deletes what the file lacks.
