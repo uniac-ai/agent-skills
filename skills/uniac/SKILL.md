@@ -297,8 +297,8 @@ and link that one. The user's own domain comes last: `uniac domain add` or `buy`
   variables, health check, addresses and a larger volume. So look at `uniac status` before
   you take the file for what runs. The next deploy takes back a variable or a health check
   that the file doesn't have. An address that was added there is a route, never a public
-  port, and every deploy leaves it open: `uniac route list` shows it, and
-  `uniac route delete` closes it.
+  port: `uniac route list` shows it, and `uniac route delete` closes it. Deploys leave it
+  open, except that `--destructive` deletes one on the user's own domain.
 - **The documentation** has every limit, state and message: https://docs.uniac.ai/llms.txt
   lists its pages, and `curl -sL https://docs.uniac.ai/resources/service.md` reads one.
 - **The forum** answers what others asked, without an account:
