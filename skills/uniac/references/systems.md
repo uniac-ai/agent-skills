@@ -158,8 +158,9 @@ and its start command, listening on `0.0.0.0`.
 ## Moving an application in
 
 1. **Ask the user** what the files can't tell: which data moves and how large it is, how long
-   the site may be down, which secrets it needs, who runs the domain's DNS, and whether
-   the cost and the account's credit are fine with them.
+   the site may be down, which secrets it needs, who runs the domain's DNS, whether the cost
+   and the account's credit are fine with them, and whether the new database may get the old
+   one's address and password, to copy the data from there.
 2. **Describe it** and deploy it beside the old one, which keeps serving. Test it at its
    `uniac.app` address, with a copy of the data.
 3. **Move the data** when the user says so. Try it once while the old one still serves, which

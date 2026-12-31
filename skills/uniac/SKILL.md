@@ -178,8 +178,8 @@ resources:                          # each key is the resource's name
 
 ## The CLI
 
-`npm install -g @uniac/cli` installs it, with Node 18 or later. Only `uniac deploy` needs
-Docker. `uniac <command> -h` lists a command's flags.
+`npm install -g @uniac/cli` installs and updates it, with Node 18 or later. Ask the user before
+you do either. Only `uniac deploy` needs Docker. `uniac <command> -h` lists a command's flags.
 
 - **The project.** `--project <name>` says which one a command acts on, from any folder; only
   `deploy` and `plan` need a `uniac.yaml` there. Without it, that is the project that
@@ -193,13 +193,9 @@ Docker. `uniac <command> -h` lists a command's flags.
   question that a person would get, so use it only for what the user asked to delete.
 - **PowerShell** has no `<`, and before 7.4 its `>` changes a program's bytes. There, run a
   line with either as `cmd /c "…"`.
-- **Before the first command of a session,** run this whole line. It prints your CLI's
-  version, the newest one, and the newest `Skill version`:
-  ```sh
-  uniac version; npm view @uniac/cli version; curl -sL -r 0-999 https://raw.githubusercontent.com/uniac-ai/agent-skills/main/skills/uniac/SKILL.md
-  ```
-  Update the CLI yourself, before you act on what it refuses. A newer skill is the user's
-  to install: [tell them how](https://docs.uniac.ai/setup.md), and go on with your copy.
+- **This skill describes CLI 0.3.63.** `uniac version` prints yours: run it before the first
+  command of a session. An older one can refuse what is right, so ask the user once whether you
+  may update it, before you act on what it refuses.
 
 **Describe and deploy**
 
@@ -241,7 +237,7 @@ service      web  v7                               # the newest version, still o
 | `uniac ssh <service> ls /data` | Runs one command there and ends with its exit code. A pipe or a variable goes in quotes, as one argument: `uniac ssh api 'echo $PORT'`. Input and output can be files here: `uniac ssh db psql -U postgres < fix.sql`. With several instances, `--instance <key>` picks one. |
 | `uniac ssh db -N -L 5433:localhost:5432` | Leads `localhost:5433` here to the database, without a public port, until it is stopped. |
 | `uniac ssh <service>` | A shell for a person at a terminal. |
-| `uniac ssh --config` | For a user who wants their own `ssh`, `scp` and `sftp` to reach a container, as `<key>@ssh.uniac.ai` with the whole key from `uniac status`. It adds a line to their `~/.ssh/config`. |
+| `uniac ssh --config` | Only if the user asks for it: adds a line to their `~/.ssh/config`, so that their own `ssh`, `scp` and `sftp` reach a container, as `<key>@ssh.uniac.ai` with the whole key from `uniac status`. |
 
 **Delete**
 
@@ -411,7 +407,8 @@ you repeat one that changes data. [SSH](https://docs.uniac.ai/resources/service.
 
 ## What needs the user's yes
 
-Data, money and a live site are the user's. Ask, and say what can't be undone, before
+Data, money, a live site and their computer are the user's. Unless they asked for exactly that,
+ask before each of these, and say what can't be undone:
 
 - **a `delete` command.** `uniac service delete` keeps the volume; `uniac volume delete` and
   `uniac project delete` destroy it. None ends the subscription or a domain's renewal.
@@ -422,9 +419,14 @@ Data, money and a live site are the user's. Ask, and say what can't be undone, b
 - **opening to the internet what was closed:** a public port for a database, or a private
   address made public.
 - **a larger volume,** since nothing shrinks it.
-- **a domain.** It is charged now and every year, and Uniac is the registrant: get a yes to
-  the name and to both prices, before `uniac domain buy`. The end of a renewal, and a
-  change to a DNS record that they have, need a yes too.
+- **a domain.** It is charged when they approve it on the website, and every year after that,
+  and Uniac is the registrant: get a yes to the name and to both prices, before
+  `uniac domain buy`. The end of a renewal, and a change to a DNS record that they have, need a
+  yes too.
+- **what stays on their computer, or goes to another service:** installing or updating the CLI,
+  `uniac ssh --config`, an API token, which acts for the whole account, and the place that
+  keeps it, and giving the new database the old one's address and password. One yes to these
+  holds for the whole task.
 
 A volume is the only copy of its data, and a second one is theirs to keep. Say so before
 customers depend on it.

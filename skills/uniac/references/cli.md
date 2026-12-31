@@ -124,7 +124,8 @@ For CI, and for an agent that runs without its user. A token does what a login d
 project of the account, but it can't change a domain's renewal. Nor can it approve a purchase
 or change payments: those are for a person in the dashboard.
 
-- **Hand it on unseen.** It is printed once, and what is printed lands in your transcript:
+- **Ask the user before you create one,** and name the place that will keep it. It is printed
+  once, and what is printed lands in your transcript, so hand it on directly:
   ```sh
   token=$(uniac token create ci) && echo "$token" | gh secret set UNIAC_ACCESS_TOKEN
   ```
