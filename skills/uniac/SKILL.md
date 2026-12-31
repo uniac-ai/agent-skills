@@ -5,7 +5,7 @@ description: "Build, run and operate web apps, websites, agents, databases and b
 
 # Uniac
 
-Skill version 0.0.24.
+Skill version 0.0.25.
 
 ## What Uniac does
 
@@ -48,8 +48,8 @@ account
 |---|---|---|---|
 | **Account** | Signs in, pays, and holds the rest. | The user signs up. | — |
 | **Project** | One running system. Its name is unique in the account; Uniac adds a **slug**, such as `a1b2c3`. | `uniac project create` | `uniac project delete`, with all that is in it, volumes too |
-| **Service** | One part of the system: an image that runs with a command, variables and a size. **Its name is its identity**, and its host name inside the project. Under another name it is another service, beside the old one. `type: service` runs up to 4 equal containers. `type: singleton` runs at most one, and alone can have a volume. The type stays. | A deploy whose file has it. | `uniac service delete`, not its absence from the file |
-| **Version** | `v7`: one exact image, command, set of variables, size, health check and volume of a service. With `type: service`, the containers of the one before answer until the new ones are `healthy`. | A deploy, or a change in the dashboard, that changes one of these. Then new containers replace the old. | The next version |
+| **Service** | One part of the system: an image that runs with a command, variables and a size. **Its name is its identity**, and its host name inside the project. Under another name it is another service, beside the old one. `type: service` runs up to 5 equal containers. `type: singleton` runs at most one, and alone can have a volume. The type stays. | A deploy whose file has it. | `uniac service delete`, not its absence from the file |
+| **Version** | `v7`: one exact image, command, set of variables, size, health check and volume of a service. With `type: service`, the containers of the one before answer until the new ones are `healthy`. | A deploy, `uniac service env set` or a change in the dashboard, that changes one of these. Then new containers replace the old. | The next version |
 | **Replica, instance** | A replica is one of a service's equal containers. `uniac status` lists each as an instance, known by a key. | A version starts its own; `replicas` adds or removes some and leaves the others running. | The next version, or a lower `replicas` |
 | **Volume** | A disk of one singleton, named `<service>.<volume>`, such as `db.data`. | A deploy whose file has it. A larger `size_gb` grows it while the service runs; nothing shrinks it. | `uniac volume delete`. Without its service, it stays with its data. |
 | **Public port** | An address that Uniac picks for a service: an `https` one for `type: http`, a host and port for `type: tcp`. | An entry in the service's `public_ports`, and nothing else. It stays while the entry does, also when its port number or `access` changes. | A deploy without the entry. A later entry gets another address. |
@@ -135,7 +135,7 @@ resources:                          # each key is the resource's name
     type: service
     build: ./web                    # the folder of a Dockerfile
     env: {API_URL: "http://api:8000"}
-    replicas: 2                     # 0 to 4, or to 1 for a singleton; 0 pauses it; default 1
+    replicas: 2                     # 0 to 5, or to 1 for a singleton; 0 pauses it; default 1
     public_ports: [{port: 3000, type: http}]   # http, tcp, or one of each
   api:
     type: service
@@ -150,7 +150,7 @@ resources:                          # each key is the resource's name
     type: singleton
     image: postgres:17-alpine       # in place of build
     env:
-      POSTGRES_PASSWORD: "<a generated password>"
+      POSTGRES_PASSWORD: {write_only: true}     # its value is given once, not written here
       PGDATA: /var/lib/postgresql/data/pgdata   # below the mount: a new volume isn't empty
     volumes: [{name: data, size_gb: 10, mount_path: /var/lib/postgresql/data}]   # at most one
   storefront:
@@ -168,10 +168,19 @@ resources:                          # each key is the resource's name
 - **`env` reaches the running container, not its build.** The build gets no arguments
   either: what it needs is written in the Dockerfile.
 - **`env` is literal,** except for `${{service.VAR}}`, a variable of another service in the
-  file. `${KEY}` arrives as that text. So a secret stands in the file as its value, and the
-  file stays out of version control, with a copy without the secrets in it.
-- **A reference is read when its own service gets a new version.** A password that changes
-  in `db` reaches `api` with the next change to `api`.
+  file. `${KEY}` arrives as that text.
+- **A password or a key is `NAME: {write_only: true}`.** Its value isn't in the file, which
+  so can be in version control, and `uniac env` and the dashboard don't show it.
+  [Give it once](references/cli.md#passwords-and-keys), and each later deploy keeps it:
+  - **To a new service:** `uniac deploy --no-start`, then
+    `<what prints it> | uniac env set db POSTGRES_PASSWORD`, then `uniac deployment start`. The
+    start refuses while a variable in the file has no value.
+  - **To one that runs:** `<what prints it> | uniac service env set api STRIPE_KEY --write-only`,
+    then `uniac deploy`.
+
+  `NAME: ~` is the same for a value that may be seen, given as `NAME=<value>`.
+- **A deploy that changes a value reaches each service that refers to it.** With another
+  password in `db`, `api` gets a new version too, and `uniac plan` says so.
 - **A container has no settings beside these** and, from its image, the command, variables,
   user, working folder and stop signal. A need that calls for another one is met in the image
   or the application, or by a service outside Uniac.
@@ -194,7 +203,7 @@ you do either. Only `uniac deploy` needs Docker. `uniac <command> -h` lists a co
   question that a person would get, so use it only for what the user asked to delete.
 - **PowerShell** has no `<`, and before 7.4 its `>` changes a program's bytes. There, run a
   line with either as `cmd /c "…"`.
-- **This skill describes CLI 0.3.64.** `uniac version` prints yours: run it before the first
+- **This skill describes CLI 0.3.65.** `uniac version` prints yours: run it before the first
   command of a session. An older one can refuse what is right, so ask the user once whether you
   may update it, before you act on what it refuses.
 
@@ -206,7 +215,9 @@ you do either. Only `uniac deploy` needs Docker. `uniac <command> -h` lists a co
 | `uniac plan` | Checks the file, then prints what a deploy would change and take away, and what `--destructive` would delete besides. It changes nothing: run it before each deploy, with the same `--project` and `--create-if-missing`. |
 | `uniac project list`, `uniac project create <name>` (account) | Each project's name and slug, and which one this folder is linked to. |
 | `uniac link <name or slug>` | Links this folder to a project. |
-| `uniac deploy` | Builds or pulls every image on this machine, with its `docker login` for a private registry, uploads them, sends the whole file as one deployment, and follows it until the file's changes are done. `--destructive` also deletes the services and routes that the file lacks. `--create-if-missing` first creates the project that `--project` names, if the account has none of that name. |
+| `uniac deploy` | Builds or pulls every image on this machine, with its `docker login` for a private registry, uploads them, sends the whole file as one deployment, and follows it until the file's changes are done. `--destructive` also deletes the services and routes that the file lacks. `--create-if-missing` first creates the project that `--project` names, if the account has none of that name. `--no-start` prepares all of it and starts nothing, so a new service has no address yet. |
+| `uniac env set <service> <NAME>`, `uniac deployment start` | Puts [a value](references/cli.md#passwords-and-keys) from standard input into the deployment that isn't started yet; brings that one live. [Each step](references/cli.md#step-by-step) of a deploy is a command, so one service can go live while others in the file aren't ready. |
+| `uniac service env set <service> <NAME>`, `uniac service env refresh <service>` | Starts a new version of a running service, with [another value](references/cli.md#passwords-and-keys) for a variable that it has: at once, from standard input, without the file or a build. The second gives a service what its variables refer to now. |
 | `uniac deployment show`, `uniac deployment list` | How far each change of the newest deployment is, or of the one whose id you add; the last ten deployments. |
 
 **See what runs,** without changing anything
@@ -215,7 +226,7 @@ you do either. Only `uniac deploy` needs Docker. `uniac <command> -h` lists a co
 |---|---|
 | `uniac status` | Each service with its newest version, its instances, and why one isn't healthy; then the volumes. Each `endpoint` is an address, open to the whole internet unless `uniac route list` says that it's private. `uniac status <service>` shows one service. |
 | `uniac logs <service>` | What its containers wrote since they started. `--previous` prints the run before, which is the one that crashed. `--tail 200`, `--since <time>` and `--instance <key>` narrow it down. `-f` goes on until it is stopped. |
-| `uniac env <service>` | Its variables. The file sets them; there is no command for that. |
+| `uniac env <service>` | Its variables, a write-only one by its name alone. |
 | `uniac route list` | Each route, a public port's too, such as `web-http`: its host names, whether they are served, and `access` if it is private. |
 | `uniac usage` (account) | What this month cost by project, and the credit left. `--month 2026-11` and `--project <name>` choose. |
 
@@ -276,7 +287,7 @@ The exit codes of every command but `uniac ssh`:
 | Code | What it means | What to do |
 |---|---|---|
 | 0 | Done: the containers run, and pass their `health_check`. | Request the application's address. |
-| 2 | The command isn't written right. | `uniac <command> -h` |
+| 2 | The command isn't written right, or a variable has no value. | `uniac <command> -h`, or [give the value](references/cli.md#passwords-and-keys) that the message names. |
 | 3 | No valid credential. | `uniac auth login`, or another API token. |
 | 4 | No project is linked or named, or the account has none of that name. | `uniac project list`, then `uniac link` or `--project <name>`. |
 | 5 | The file is wrong or missing, or a folder that it names is. | Correct what the message names. `uniac plan` says the same before a deploy. |

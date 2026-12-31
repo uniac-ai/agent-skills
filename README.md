@@ -53,12 +53,13 @@ nothing in it runs by itself. The skill has your agent do the following.
   [`@uniac/cli`](https://www.npmjs.com/package/@uniac/cli). Your agent asks you before it
   installs it with `npm install -g`, and before it updates it. The command sends Uniac your
   application's images, which it builds with Docker or pulls; what your `uniac.yaml` says,
-  environment variables included, with any passwords and other companies' keys in them; the
-  projects, domains and DNS records your agent sets up; the domain names it looks up;
-  and the commands it runs in your containers, with any input it gives them and what
-  goes through a port of your computer that it connects to a container. Your
-  dashboard shows the variables as they are written. For an image from a private registry,
-  Docker uses your login on your machine, and Uniac doesn't get that.
+  environment variables included; the passwords and other companies' keys that are given to
+  it for them; the projects, domains and DNS records your agent sets up; the domain names it
+  looks up; and the commands it runs in your containers, with any input it gives them and
+  what goes through a port of your computer that it connects to a container. Your dashboard
+  shows the variables as they are written, and of a write-only one its name alone. For an
+  image from a private registry, Docker uses your login on your machine, and Uniac doesn't
+  get that.
 - **Keep files on your machine**: the command stores your sign-in in
   `~/.uniac/auth.json`. When `UNIAC_ACCESS_TOKEN` is set, it signs in to Uniac
   with that instead. When you want to reach your containers with your own `ssh`, `scp`
@@ -72,20 +73,20 @@ nothing in it runs by itself. The skill has your agent do the following.
 - **Create API tokens for your account**, if you agree, when CI deploys your application
   or an agent works without you. A token acts for your whole account until it is deleted
   or ends, after 90 days unless you want another time or none. Your agent stores it where
-  it is used, such as your GitHub repository's secrets, along with your `uniac.yaml` if
-  that holds secrets, and deletes the token when it is no longer needed. When one leaks,
-  your agent deletes it and the tokens created with it, changes your application's secrets
-  with you, and deploys every service again. To reach an address that you keep private, it
-  creates a token for that address alone, which ends after 12 hours unless your agent sets
-  another time.
+  it is used, such as your GitHub repository's secrets, and deletes it when it is no longer
+  needed. When one leaks, your agent deletes it and the tokens created with it, changes your
+  application's secrets with you, and deploys every service again. To reach an address that
+  you keep private, it creates a token for that address alone, which ends after 12 hours
+  unless your agent sets another time.
 - **Read your Uniac account** through the command: the state, logs and variables of
-  your services, with the passwords and keys in them, the files and data in their
-  containers, and, once a session, what they cost and the credit left. It tells you when
-  the credit would run out within 14 days.
+  your services, with any password or key in them that isn't write-only, the files and data
+  in their containers, and, once a session, what they cost and the credit left. It tells
+  you when the credit would run out within 14 days.
 - **Read the output of a job that deploys your application**, such as a GitHub
   workflow.
 - **Write files in your project**: `uniac.yaml`, which describes the application,
-  `.uniac/deploy.json`, which names the project it deploys to, a Dockerfile where
+  `.uniac/deploy.json`, which names the project it deploys to, `.uniac/setup.json`,
+  which names a deployment that isn't started yet, a Dockerfile where
   one is missing, a CI job that deploys the application when you want one, the version
   of the command wherever your project names it, CI included, and the changes to your
   code that a deployment, its health check or a fix needs.

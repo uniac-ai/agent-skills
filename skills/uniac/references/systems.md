@@ -45,7 +45,7 @@ resources:
     image: postgres:17-alpine
     memory_mib: 1024
     env:
-      POSTGRES_PASSWORD: "<a generated password>"
+      POSTGRES_PASSWORD: {write_only: true}
       PGDATA: /var/lib/postgresql/data/pgdata
     volumes: [{name: data, size_gb: 10, mount_path: /var/lib/postgresql/data}]
   queue:
@@ -62,7 +62,8 @@ resources:
   second one from doing the same.
 - `queue` writes its data to its volume, since Redis otherwise keeps it in memory alone.
 - Services start in any order, so each one tries again until the others answer.
-- The file holds a password, so it stays out of version control.
+- The password is [given once](cli.md#passwords-and-keys), to the first deploy, so the file
+  can be in version control.
 
 ## An agent that keeps its workspace
 
@@ -73,7 +74,7 @@ resources:
     type: singleton
     build: .
     memory_mib: 2048
-    env: {MODEL_API_KEY: "<the key>", WORKSPACE: /workspace}
+    env: {MODEL_API_KEY: {write_only: true}, WORKSPACE: /workspace}
     volumes: [{name: workspace, size_gb: 10, mount_path: /workspace}]
 ```
 
@@ -130,9 +131,10 @@ reference to it isn't possible.
 uniac deploy --project shop-staging --create-if-missing   # the folder stays linked to the real one
 ```
 
-It gets its own services, addresses and empty volumes. Values that differ, such as keys,
-stand in the file, so staging needs a copy of it with its own. A route's host name can be
-served in only one project: give staging another, or its `uniac.app` address.
+It gets its own services, addresses and empty volumes, and its own value for each
+[variable without one in the file](cli.md#passwords-and-keys), such as a key. What else
+differs needs a copy of the file: a route's host name can be served in only one project, so
+give staging another, or its `uniac.app` address.
 
 ## From a Compose file
 
@@ -141,7 +143,7 @@ served in only one project: give staging another, or its `uniac.app` address.
 | a service | `type: service`; `type: singleton` if it has a volume or must be alone |
 | `build`, `image` | the same |
 | `command`, `entrypoint` | `start_command`, which replaces both |
-| `environment` | `env`. `${KEY}` isn't filled in: write the value |
+| `environment` | `env`. `${KEY}` isn't filled in: write the value, or `{write_only: true}` for a secret |
 | `ports: ["8080:80"]` | `public_ports: [{port: 80, type: http}]`, only for what the internet may open |
 | `ports: ["127.0.0.1:5432:5432"]`, `expose` | nothing: services reach each other on every port, over TCP alone |
 | a named volume | an entry of `volumes`, with a size |
@@ -157,10 +159,12 @@ and its start command, listening on `0.0.0.0`.
 
 ## Moving an application in
 
-1. **Ask the user** what the files can't tell: which data moves and how large it is, how long
-   the site may be down, which secrets it needs, who runs the domain's DNS, whether the cost
-   and the account's credit are fine with them, and whether the new database may get the old
-   one's address and password, to copy the data from there.
+1. **Ask the user** what the files can't tell:
+   - how long the site may be down, and at what hour;
+   - which data moves, and how large it is;
+   - whether the new database may get the old one's address and password, to copy it from there;
+   - which secrets the application needs, and who runs the domain's DNS;
+   - whether the cost and the account's credit are fine with them.
 2. **Describe it** and deploy it beside the old one, which keeps serving. Test it at its
    `uniac.app` address, with a copy of the data.
 3. **Move the data** when the user says so. Try it once while the old one still serves, which
@@ -179,7 +183,8 @@ and its start command, listening on `0.0.0.0`.
 
 ## Rules of the file
 
-- **An unknown field, or one without a value,** is refused. Only a variable can be `""`.
+- **An unknown field, or one without a value,** is refused. Only a variable can be `""`, or
+  `~` for a value that is [given outside the file](cli.md#passwords-and-keys).
 - **A name** has lowercase letters, digits and dashes, and at most 63 characters.
 - **`build`** is a folder, or `{root, context, dockerfile, target}`: `root` is relative to the
   file and stays below it; `context` (default: the root) and `dockerfile` (default:
