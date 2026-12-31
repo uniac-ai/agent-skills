@@ -5,7 +5,7 @@ description: "Build, run and operate web apps, websites, agents, databases and b
 
 # Uniac
 
-Skill version 0.0.24.
+Skill version 0.0.24, as Claude's directory has it.
 
 ## What Uniac does
 
@@ -57,7 +57,7 @@ account
 | **Route** | Sends host names under a domain to one port of a service, beside its public port. | A resource of `type: route` that is deployed, or a person who adds an address in the dashboard. | `uniac route delete`, not its absence from the file |
 | **Deployment** | One run of `uniac deploy`: a list of changes, which the platform carries out by itself once it has them. What is done stays done. | `uniac deploy`, or **Deploy** in the dashboard | All its changes are done, or a newer one takes its place and does the rest. |
 | **Credit** | Prepaid money that usage is drawn from, for all projects together. | The user subscribes or buys it. | Usage. At zero, every service stops. |
-| **API token** | Signs in a program as the whole account, on every project. | `uniac token create`, which prints it once. | Its end, after 90 days unless set, or `uniac token delete` |
+| **API token** | Signs in a program as the whole account, on every project. | The user, at https://uniac.ai/settings/api-tokens, which shows it once. | Its end, after 90 days unless set, or `uniac token delete` |
 
 ### Who reaches what
 
@@ -178,8 +178,9 @@ resources:                          # each key is the resource's name
 
 ## The CLI
 
-`npm install -g @uniac/cli` installs and updates it, with Node 18 or later. Ask the user before
-you do either. Only `uniac deploy` needs Docker. `uniac <command> -h` lists a command's flags.
+The user installs and updates it, by `npm install -g @uniac/cli`, with Node 18 or later. Give
+them that one line, and run every `uniac` command yourself once it is there. Only
+`uniac deploy` needs Docker. `uniac <command> -h` lists a command's flags.
 
 - **The project.** `--project <name>` says which one a command acts on, from any folder; only
   `deploy` and `plan` need a `uniac.yaml` there. Without it, that is the project that
@@ -194,8 +195,8 @@ you do either. Only `uniac deploy` needs Docker. `uniac <command> -h` lists a co
 - **PowerShell** has no `<`, and before 7.4 its `>` changes a program's bytes. There, run a
   line with either as `cmd /c "…"`.
 - **This skill describes CLI 0.3.63.** `uniac version` prints yours: run it before the first
-  command of a session. An older one can refuse what is right, so ask the user once whether you
-  may update it, before you act on what it refuses.
+  command of a session. An older one can refuse what is right, so have the user update it, before
+  you act on what it refuses.
 
 **Describe and deploy**
 
@@ -237,7 +238,6 @@ service      web  v7                               # the newest version, still o
 | `uniac ssh <service> ls /data` | Runs one command there and ends with its exit code. A pipe or a variable goes in quotes, as one argument: `uniac ssh api 'echo $PORT'`. Input and output can be files here: `uniac ssh db psql -U postgres < fix.sql`. With several instances, `--instance <key>` picks one. |
 | `uniac ssh db -N -L 5433:localhost:5432` | Leads `localhost:5433` here to the database, without a public port, until it is stopped. |
 | `uniac ssh <service>` | A shell for a person at a terminal. |
-| `uniac ssh --config` | Only if the user asks for it: adds a line to their `~/.ssh/config`, so that their own `ssh`, `scp` and `sftp` reach a container, as `<key>@ssh.uniac.ai` with the whole key from `uniac status`. |
 
 **Delete**
 
@@ -259,7 +259,6 @@ service      web  v7                               # the newest version, still o
 | `uniac domain records`, `record-add`, `record-remove` | The DNS records of a bought name, as for mail. |
 | `uniac domain auto-renew <name> off` | Lets a bought name go at the end of its year. |
 | `uniac route purge <route>` | Empties Uniac's cache in front of a route. |
-| `uniac route token <route>` | Prints a token that lets a program, you too, in to a private address: `curl --cookie "__Host-uniac-access=$(uniac route token web-http)" https://web-k3x9.uniac.app`. It ends after 12 hours, or after what `--expires` says, from `1h` to `30d`. |
 
 **The account**
 
@@ -267,7 +266,7 @@ service      web  v7                               # the newest version, still o
 |---|---|
 | `uniac auth login` | Prints a link that the user opens, and waits 30 minutes. `uniac auth token` prints the credential itself, so keep that out of logs. `uniac auth logout` forgets the login. |
 | `uniac whoami` | Asks Uniac who the next command is signed in as, the user or an API token, and until when. |
-| `uniac token create <name> --expires 30d` | Prints a new API token, once. `uniac token list` and `uniac token delete <name>` manage them. |
+| `uniac token list`, `uniac token delete <name>` | The account's API tokens; the end of one. The user makes them at https://uniac.ai/settings/api-tokens. |
 | `uniac version` | The CLI's version. |
 
 The exit codes of every command but `uniac ssh`:
@@ -315,11 +314,10 @@ and link that one. The user's own domain comes last: `uniac domain add` or `buy`
   port: `uniac route list` shows it, and `uniac route delete` closes it. Deploys leave it
   open, except that `--destructive` deletes one on the user's own domain.
 - **The documentation** has the exact limits, states and messages: https://docs.uniac.ai/llms.txt
-  lists its pages, and `curl -sL https://docs.uniac.ai/resources/service.md` reads one.
+  lists its pages, each one Markdown, such as https://docs.uniac.ai/resources/service.md.
 - **The forum** answers what others asked, without an account:
   `https://community.uniac.ai/search.json?q=<words>`. Posting there, and writing to
-  support@uniac.ai, is for the user to do. If they connected you to the forum's MCP server,
-  `https://community.uniac.ai/mcp`, and ask you for a post, you make that one with their account.
+  support@uniac.ai, is for the user to do.
 
 ## How Uniac behaves
 
@@ -407,7 +405,7 @@ you repeat one that changes data. [SSH](https://docs.uniac.ai/resources/service.
 
 ## What needs the user's yes
 
-Data, money, a live site and their computer are the user's. Unless they asked for exactly that,
+Data, money and a live site are the user's. Unless they asked for exactly that,
 ask before each of these, and say what can't be undone:
 
 - **a `delete` command.** `uniac service delete` keeps the volume; `uniac volume delete` and
@@ -423,10 +421,11 @@ ask before each of these, and say what can't be undone:
   and Uniac is the registrant: get a yes to the name and to both prices, before
   `uniac domain buy`. The end of a renewal, and a change to a DNS record that they have, need a
   yes too.
-- **what stays on their computer, or goes to another service:** installing or updating the CLI,
-  `uniac ssh --config`, an API token, which acts for the whole account, and the place that
-  keeps it, and giving the new database the old one's address and password. One yes to these
-  holds for the whole task.
+
+Three things they do themselves: installing or updating the CLI,
+[an API token](references/cli.md#api-tokens) and where it is kept, and
+[the copy of an old database](references/systems.md#moving-an-application-in). Give them the
+exact line or page, and never do it for them. All that comes before and after is your work.
 
 A volume is the only copy of its data, and a second one is theirs to keep. Say so before
 customers depend on it.
