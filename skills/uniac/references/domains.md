@@ -2,7 +2,7 @@
 
 A **domain** belongs to the account, a **route** to a project. A name works once the account
 holds its domain and a deployed route names it, in either order.
-[Domains and routes](https://docs.uniac.ai/resources/domain.md) has every state and limit.
+[Domains and routes](https://docs.uniac.ai/resources/domain.md) has the exact states and limits.
 
 Contents: [a new name](#a-new-name), [a name that the user has](#a-name-that-the-user-has),
 [the route](#the-route), [a private address](#a-private-address),

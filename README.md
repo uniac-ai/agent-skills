@@ -85,6 +85,8 @@ nothing in it runs by itself. The skill has your agent do the following.
   one is missing, a CI job that deploys the application when you want one, the version
   of the command wherever your project names it, CI included, and the changes to your
   code that a deployment, its health check or a fix needs.
+- **Try something out**, if you agree to it, when no text says how Uniac behaves: in a
+  small project, paid from your credit, which it deletes afterwards.
 - **Publish DNS records at your DNS provider**, if you gave it access, when you add a
   domain you own to Uniac.
 - **Read public pages**: the documentation at docs.uniac.ai, the prices at

@@ -143,7 +143,7 @@ served in only one project: give staging another, or its `uniac.app` address.
 | `command`, `entrypoint` | `start_command`, which replaces both |
 | `environment` | `env`. `${KEY}` isn't filled in: write the value |
 | `ports: ["8080:80"]` | `public_ports: [{port: 80, type: http}]`, only for what the internet may open |
-| `ports: ["127.0.0.1:5432:5432"]`, `expose` | nothing: services reach each other on every port |
+| `ports: ["127.0.0.1:5432:5432"]`, `expose` | nothing: services reach each other on every port, over TCP alone |
 | a named volume | an entry of `volumes`, with a size |
 | a folder of the computer, such as `./conf:/etc/app` | `COPY` it into the image |
 | a volume that several services share | one of them holds it, and the others call that one |
