@@ -30,7 +30,7 @@ codex plugin marketplace add uniac-ai/agent-skills
 codex plugin add uniac@uniac
 ```
 
-In Grok Build (formerly Cursor) and other agents:
+In Grok Build and other agents:
 
 ```sh
 npx -y skills@1.5.15 add uniac-ai/agent-skills -g
