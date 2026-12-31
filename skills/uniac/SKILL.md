@@ -5,7 +5,7 @@ description: "Build, run and operate web apps, websites, agents, databases and b
 
 # Uniac
 
-Skill version 0.0.23.
+Skill version 0.0.24.
 
 ## What Uniac does
 
@@ -105,7 +105,7 @@ account
 | Staging | A second project from the same files, with its own data and addresses. |
 | Several folders with a `uniac.yaml` each | A `workspace` in the root's file. They deploy together, to one project. |
 | Several repositories that make one system | One project that each deploys to, each with names of its own. None uses `--destructive`, which would delete what the others have. |
-| Deploys from CI | A job with Docker that runs `npx -y @uniac/cli@<version> deploy --project <name>`, with an API token in its environment. |
+| Deploys from CI | A job with Docker that runs `npx -y @uniac/cli@<version> deploy --project <name> --create-if-missing`, with an API token in its environment. |
 
 ## uniac.yaml
 
@@ -187,10 +187,10 @@ Docker. `uniac <command> -h` lists a command's flags.
 | Command | What it does and prints |
 |---|---|
 | `uniac init` | Writes a first `uniac.yaml`. |
-| `uniac plan` | Checks the file, then prints what a deploy would change and take away, and what `--destructive` would delete besides. It changes nothing: run it before each deploy. |
+| `uniac plan` | Checks the file, then prints what a deploy would change and take away, and what `--destructive` would delete besides. It changes nothing: run it before each deploy, with the same `--project` and `--create-if-missing`. |
 | `uniac project list`, `uniac project create <name>` (account) | Each project's name and slug, and which one this folder is linked to. |
 | `uniac link <name or slug>` | Links this folder to a project. |
-| `uniac deploy` | Builds or pulls every image on this machine, with its `docker login` for a private registry, uploads them, sends the whole file as one deployment, and follows it until the file's changes are done. `--destructive` also deletes the services and routes that the file lacks. |
+| `uniac deploy` | Builds or pulls every image on this machine, with its `docker login` for a private registry, uploads them, sends the whole file as one deployment, and follows it until the file's changes are done. `--destructive` also deletes the services and routes that the file lacks. `--create-if-missing` first creates the project that `--project` names, if the account has none of that name. |
 | `uniac deployment show`, `uniac deployment list` | How far each change of the newest deployment is, or of the one whose id you add; the last ten deployments. |
 
 **See what runs,** without changing anything
@@ -255,7 +255,7 @@ service      web  v7                               # the newest version, still o
 | `uniac token create <name> --expires 30d` | Prints a new API token, once. `uniac token list` and `uniac token delete <name>` manage them. |
 | `uniac version` | The CLI's version. |
 
-The exit codes of `uniac deploy`, most of which the other commands share:
+The exit codes of every command but `uniac ssh`:
 
 | Code | What it means | What to do |
 |---|---|---|
@@ -263,7 +263,7 @@ The exit codes of `uniac deploy`, most of which the other commands share:
 | 2 | The command isn't written right. | `uniac <command> -h` |
 | 3 | No valid credential. | `uniac auth login`, or another API token. |
 | 4 | No project is linked or named, or the account has none of that name. | `uniac project list`, then `uniac link` or `--project <name>`. |
-| 5 | The file is wrong, or a folder that it names is missing. | Correct what the message names. `uniac plan` says the same, with exit code 1. |
+| 5 | The file is wrong or missing, or a folder that it names is. | Correct what the message names. `uniac plan` says the same before a deploy. |
 | 6 | Docker isn't running, or a build failed. | Start it, or repair the build. |
 | 7, 9 | An upload failed, or the platform didn't answer. | Run it again. |
 | 8 | The platform refused it, or a newer deployment wants something else. | Read the message. |

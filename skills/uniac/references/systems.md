@@ -127,8 +127,7 @@ reference to it isn't possible.
 ## Staging
 
 ```sh
-uniac project create shop-staging
-uniac deploy --project shop-staging         # the folder stays linked to the real one
+uniac deploy --project shop-staging --create-if-missing   # the folder stays linked to the real one
 ```
 
 It gets its own services, addresses and empty volumes. Values that differ, such as keys,
