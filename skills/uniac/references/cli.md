@@ -144,7 +144,7 @@ or change payments: those are for a person in the dashboard.
 The job needs Docker, the token, and the project's name. This is a step of a GitHub workflow:
 
 ```yaml
-- run: npx -y @uniac/cli@0.3.59 deploy --project shop
+- run: npx -y @uniac/cli@0.3.60 deploy --project shop
   env:
     UNIAC_ACCESS_TOKEN: ${{ secrets.UNIAC_ACCESS_TOKEN }}
 ```
@@ -154,4 +154,6 @@ The job needs Docker, the token, and the project's name. This is a step of a Git
   `uniac plan`, then raise the version in the job.
 - **A file with secrets isn't in the repository.** A step before this one writes the whole
   `uniac.yaml` from a secret of the repository.
+- **An image from a private registry,** in the file or in a Dockerfile's `FROM`, needs a
+  `docker login` to it in a step before this one. Uniac itself needs no sign-in to it.
 - **Without `--destructive`.** In a job it asks nothing, and it deletes what the file lacks.

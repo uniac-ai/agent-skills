@@ -49,7 +49,7 @@ nothing in it runs by itself. The skill has your agent do the following.
 - **Run the `uniac` command**, a compiled program from the npm package
   [`@uniac/cli`](https://www.npmjs.com/package/@uniac/cli), which it installs and
   keeps up to date without asking. The command sends Uniac your application's
-  images, which it builds with Docker or pulls with your Docker logins; what your
+  images, which it builds with Docker or pulls, with your Docker logins; what your
   `uniac.yaml` says, environment variables and any passwords in them included; the
   projects, domains and DNS records your agent sets up; the domain names it looks up;
   and the commands it runs in your containers, with any input it gives them and what

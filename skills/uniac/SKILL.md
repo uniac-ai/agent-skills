@@ -5,7 +5,7 @@ description: "Build, run and operate web apps, websites, agents, databases and b
 
 # Uniac
 
-Skill version 0.0.22.
+Skill version 0.0.23.
 
 ## What Uniac does
 
@@ -190,7 +190,7 @@ Docker. `uniac <command> -h` lists a command's flags.
 | `uniac plan` | Checks the file, then prints what a deploy would change and take away, and what `--destructive` would delete besides. It changes nothing: run it before each deploy. |
 | `uniac project list`, `uniac project create <name>` (account) | Each project's name and slug, and which one this folder is linked to. |
 | `uniac link <name or slug>` | Links this folder to a project. |
-| `uniac deploy` | Builds or pulls every image, uploads them, sends the whole file as one deployment, and follows it until the file's changes are done. `--destructive` also deletes the services and routes that the file lacks. |
+| `uniac deploy` | Builds or pulls every image on this machine, with its `docker login` for a private registry, uploads them, sends the whole file as one deployment, and follows it until the file's changes are done. `--destructive` also deletes the services and routes that the file lacks. |
 | `uniac deployment show`, `uniac deployment list` | How far each change of the newest deployment is, or of the one whose id you add; the last ten deployments. |
 
 **See what runs,** without changing anything
