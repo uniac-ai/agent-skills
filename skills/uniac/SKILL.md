@@ -250,7 +250,8 @@ service      web  v7                               # the newest version, still o
 
 | Command | What it does |
 |---|---|
-| `uniac auth login` | Prints a link that the user opens, and waits five minutes. `uniac auth status` says whether a credential is accepted. `uniac auth token` prints it, so keep that out of logs. `uniac auth logout` forgets the login. |
+| `uniac auth login` | Prints a link that the user opens, and waits 30 minutes. `uniac auth token` prints the credential itself, so keep that out of logs. `uniac auth logout` forgets the login. |
+| `uniac whoami` | Asks Uniac who the next command is signed in as, the user or an API token, and until when. |
 | `uniac token create <name> --expires 30d` | Prints a new API token, once. `uniac token list` and `uniac token delete <name>` manage them. |
 | `uniac version` | The CLI's version. |
 
