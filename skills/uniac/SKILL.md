@@ -183,9 +183,10 @@ you do either. Only `uniac deploy` needs Docker. `uniac <command> -h` lists a co
 
 - **The project.** `--project <name>` says which one a command acts on, from any folder; only
   `deploy` and `plan` need a `uniac.yaml` there. Without it, that is the project that
-  `UNIAC_PROJECT_URL` names, or else the one that is linked, in `.uniac/deploy.json` beside
-  the `uniac.yaml` of this folder or one above it. With none of them, the command stops; only
-  `uniac plan` goes on, and compares the file with nothing. In the tables below, **account**
+  `UNIAC_PROJECT_URL` names, or else the one that this folder is linked to, in its
+  `.uniac/deploy.json`. A folder with neither a link nor a `uniac.yaml` goes by the nearest
+  one above it that has either. With no project at all, the command stops; only `uniac plan`
+  goes on, and compares the file with nothing. In the tables below, **account**
   marks the commands that act on the account instead.
 - **The credential** is the API token in `UNIAC_ACCESS_TOKEN` if there is one, else the
   stored login.
@@ -193,7 +194,7 @@ you do either. Only `uniac deploy` needs Docker. `uniac <command> -h` lists a co
   question that a person would get, so use it only for what the user asked to delete.
 - **PowerShell** has no `<`, and before 7.4 its `>` changes a program's bytes. There, run a
   line with either as `cmd /c "…"`.
-- **This skill describes CLI 0.3.63.** `uniac version` prints yours: run it before the first
+- **This skill describes CLI 0.3.64.** `uniac version` prints yours: run it before the first
   command of a session. An older one can refuse what is right, so ask the user once whether you
   may update it, before you act on what it refuses.
 
