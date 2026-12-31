@@ -14,30 +14,12 @@ answers, and finds out why when it doesn't.
 - "My last Uniac deployment failed. Find out why and fix it."
 - "What does this project cost a day on Uniac, and how long will my credit last?"
 
-## Install
+## What it needs
 
-In Claude Code:
-
-```
-/plugin marketplace add uniac-ai/agent-skills
-/plugin install uniac@uniac
-```
-
-In Codex:
-
-```sh
-codex plugin marketplace add uniac-ai/agent-skills
-codex plugin add uniac@uniac
-```
-
-In Grok Build and other agents:
-
-```sh
-npx -y skills@1.5.15 add uniac-ai/agent-skills -g
-```
-
-The [setup guide](https://docs.uniac.ai/setup) says how to update a copy that you
-installed in one of these ways.
+This is the copy for Claude's plugin directory, which installs and updates it. In it you do three
+things yourself, by the exact line or page that your agent gives you: you install and update the
+`uniac` command, you make and store an API token, and you run the copy of an old database. The
+repository's `main` branch differs in that.
 
 Deploying takes an agent that can run commands on a machine with Node 18 or later
 and Docker running, and a Uniac account, which you can create when the agent asks
@@ -50,8 +32,8 @@ The plugin is text for your agent to read: it has no hooks, servers or scripts, 
 nothing in it runs by itself. The skill has your agent do the following.
 
 - **Run the `uniac` command**, a compiled program from the npm package
-  [`@uniac/cli`](https://www.npmjs.com/package/@uniac/cli). Your agent asks you before it
-  installs it with `npm install -g`, and before it updates it. The command sends Uniac your
+  [`@uniac/cli`](https://www.npmjs.com/package/@uniac/cli), which you install with
+  `npm install -g @uniac/cli`. The command sends Uniac your
   application's images, which it builds with Docker or pulls; what your `uniac.yaml` says,
   environment variables included, with any passwords and other companies' keys in them; the
   projects, domains and DNS records your agent sets up; the domain names it looks up;
@@ -61,23 +43,19 @@ nothing in it runs by itself. The skill has your agent do the following.
   Docker uses your login on your machine, and Uniac doesn't get that.
 - **Keep files on your machine**: the command stores your sign-in in
   `~/.uniac/auth.json`. When `UNIAC_ACCESS_TOKEN` is set, it signs in to Uniac
-  with that instead. When you want to reach your containers with your own `ssh`, `scp`
-  or `sftp`, it also keeps a key pair in `~/.uniac/ssh` and adds a line to
-  `~/.ssh/config`. Your agent copies files and data out of your containers when a
+  with that instead. Your agent copies files and data out of your containers when a
   deployment would lose them or you want a copy.
 - **Move your data in**, when you move an application to Uniac: a copy to test with, then
-  all of it when you say so, after it stops what writes to the old database. If you agree,
-  your new database's container gets the address and password of the old one, and copies the
-  data from there.
-- **Create API tokens for your account**, if you agree, when CI deploys your application
-  or an agent works without you. A token acts for your whole account until it is deleted
-  or ends, after 90 days unless you want another time or none. Your agent stores it where
-  it is used, such as your GitHub repository's secrets, along with your `uniac.yaml` if
-  that holds secrets, and deletes the token when it is no longer needed. When one leaks,
-  your agent deletes it and the tokens created with it, changes your application's secrets
-  with you, and deploys every service again. To reach an address that you keep private, it
-  creates a token for that address alone, which ends after 12 hours unless your agent sets
-  another time.
+  all of it when you say so, after it stops what writes to the old database. You run the copy
+  on your computer: it reads the old database and sends the data to the new one. The old address
+  and its password go to the old database alone.
+- **Have you make an API token** at uniac.ai/settings/api-tokens, when CI deploys your
+  application or an agent works without you. A token acts for your whole account until it is
+  deleted or ends, after 90 days unless you want another time or none. You store it where it
+  is used, such as your GitHub repository's secrets. If your `uniac.yaml` holds secrets, you
+  store it there too. Your agent deletes the token when it is no longer needed. When one
+  leaks, your agent deletes it and the tokens created with it, changes your application's
+  secrets with you, and deploys every service again.
 - **Read your Uniac account** through the command: the state, logs and variables of
   your services, with the passwords and keys in them, the files and data in their
   containers, and, once a session, what they cost and the credit left. It tells you when
@@ -95,10 +73,8 @@ nothing in it runs by itself. The skill has your agent do the following.
   domain you own to Uniac.
 - **Read public pages**: the documentation at docs.uniac.ai and the prices at uniac.ai.
   When the documentation doesn't settle a failure, it searches the forum at
-  community.uniac.ai. It posts there only what you ask it to, and only if you connected it
-  to the forum with your account.
-- **Ask you first**, unless you requested it, before it installs or updates the command,
-  creates an API token, adds the line to `~/.ssh/config`, or runs a command that deletes a
+  community.uniac.ai. It posts nothing there.
+- **Ask you first**, unless you requested it, before it runs a command that deletes a
   service, a volume, a route, a project or a domain, turns off a domain's renewal,
   changes a DNS record you already have, makes a volume larger, or opens a database or a
   private address to the internet. If a deployment would take away a service, a public

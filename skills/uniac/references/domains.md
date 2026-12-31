@@ -78,19 +78,14 @@ the account that owns the project. Uniac's edge checks each request, before the 
 | Who asks | What they get |
 |---|---|
 | A person with a browser | The sign-in at uniac.ai, then the page that they wanted. That holds for up to 12 hours, at this host name alone. Another account is refused. |
-| A program with a token | The service's answer. |
 | Everything else, such as a webhook, a monitor, or `curl` as it is | `401`, `sign in with uniac to open this address`. What these call has to be public. |
 
-```sh
-curl --cookie "__Host-uniac-access=$(uniac route token web-http)" https://web-k3x9.uniac.app
-```
-
-- **A token** opens one host name for 12 hours, or for what `--expires` says, from `1h` to `30d`. It
-  does so for whoever has it, so keep it out of files and logs. For a route with several names,
-  `--hostname <name>` says which. Deleting the route ends it early.
+- **To try one,** ask its service from inside the project, as in
+  `uniac ssh api wget -qO- http://web:3000/`. That shows that it answers. That the address lets
+  the user in, only their browser shows: have them open it.
 - **A page can't call another private address.** Give a site and the API that it calls one host name.
 - **The service** sees nothing of the sign-in. Its own cookies and `Authorization` arrive as they were
-  sent, and the project's other services call it by name as before, without a token.
+  sent, and the project's other services call it by name as before.
 - **The file has to say it.** It takes CLI 0.3.55 or later, in a deploy job too: an older one
   refuses `access`. Without the line the deploy works, and opens the address.
 - **To close an address at once,** deploy that change alone. If the same deploy brings a new version

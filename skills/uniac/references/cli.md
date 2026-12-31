@@ -124,13 +124,11 @@ For CI, and for an agent that runs without its user. A token does what a login d
 project of the account, but it can't change a domain's renewal. Nor can it approve a purchase
 or change payments: those are for a person in the dashboard.
 
-- **Ask the user before you create one,** and name the place that will keep it. It is printed
-  once, and what is printed lands in your transcript, so hand it on directly:
-  ```sh
-  token=$(uniac token create ci) && echo "$token" | gh secret set UNIAC_ACCESS_TOKEN
-  ```
+- **The user makes and stores it, never you:** at https://uniac.ai/settings/api-tokens, which
+  shows it once. From there it goes to the place that uses it, such as the settings of their
+  repository at GitHub, as the Actions secret `UNIAC_ACCESS_TOKEN`. It never comes to you.
 - **One for each place that uses it,** named after it, so that one can be deleted alone.
-- **It ends after 90 days,** or as `--expires 30d` or `--expires never` says.
+- **It ends after 90 days,** unless they choose another time.
 - **One that has no more use** goes with `uniac token delete <name> --silent`. It stops at
   once, except over SSH: it can open a connection for 5 more minutes, and what is open then
   can last up to 90 minutes longer. The tokens that it created stay: `uniac token list` shows

@@ -158,17 +158,18 @@ and its start command, listening on `0.0.0.0`.
 ## Moving an application in
 
 1. **Ask the user** what the files can't tell: which data moves and how large it is, how long
-   the site may be down, which secrets it needs, who runs the domain's DNS, whether the cost
-   and the account's credit are fine with them, and whether the new database may get the old
-   one's address and password, to copy the data from there.
+   the site may be down, which secrets it needs, who runs the domain's DNS, and whether the
+   cost and the account's credit are fine with them.
 2. **Describe it** and deploy it beside the old one, which keeps serving. Test it at its
    `uniac.app` address, with a copy of the data.
 3. **Move the data** when the user says so. Try it once while the old one still serves, which
-   shows how long it takes. Then stop what writes to the old database, and let the new one
-   fetch it from there. The new Postgres is of the same version or a newer one. The old
-   address, password and all, comes from a variable of your shell:
+   shows how long it takes. Then stop what writes to the old database, and copy it over. The new
+   Postgres is of the same version or a newer one. The user runs the copy, in this folder in
+   their own terminal, with the image that `db` has. It waits for the old address, password and
+   all, and shows nothing of it: they paste that and press Enter. The data passes through their
+   computer, so a large database takes its time.
    ```sh
-   printf %s "$OLD_DATABASE_URL" | uniac ssh db 'pg_dump "$(cat)" -Fc | pg_restore -U postgres -d postgres -1 --no-owner --no-acl'
+   read -rs OLD_DATABASE_URL && export OLD_DATABASE_URL && docker run --rm -e OLD_DATABASE_URL postgres:17-alpine sh -c 'pg_dump "$OLD_DATABASE_URL" -Fc' | uniac ssh db 'pg_restore -U postgres -d postgres -1 --no-owner --no-acl'
    ```
    It goes in whole or not at all, so run it again after a break. To replace a trial's copy,
    add `--clean --if-exists`, and never once the application writes to the new database.
