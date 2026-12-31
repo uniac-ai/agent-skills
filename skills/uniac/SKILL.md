@@ -327,6 +327,10 @@ and link that one. The user's own domain comes last: `uniac domain add` or `buy`
   data for a while. Run a migration before the deploy, in a way that the old code still
   works with. In `start_command` it takes a service without a check down until it ends, and
   with one it is broken off after 5 minutes, and begun again.
+- **A container that a deploy stops has 30 seconds to end.** Its main process gets `SIGTERM`,
+  or the `STOPSIGNAL` of its Dockerfile, and is killed after that, in the middle of its work
+  if it doesn't handle the signal. With `sh -c`, or a `CMD` that isn't a list, that process
+  can be the shell, which passes nothing on: write `sh -c 'a && exec b'`.
 - **`healthy`, and exit code 0, mean that a process runs and passes its `health_check`.**
   Without a check, only a request to its address shows that the application answers.
 - **`uniac plan` doesn't know what is in a container.** It names a volume that a service
