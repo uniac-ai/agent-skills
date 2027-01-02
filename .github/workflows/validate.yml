@@ -13,7 +13,7 @@ jobs:
         run: |
           version() { git show "$1:skills/uniac/SKILL.md" | grep -om1 '^Skill version [0-9]*\.[0-9]*\.[0-9]*'; }
           new=$(version HEAD)
-          if [ -n "$GITHUB_BASE_REF" ]; then
+          if [ "$GITHUB_BASE_REF" = main ]; then
             git fetch --depth=1 origin "$GITHUB_BASE_REF"
             if ! git diff --quiet FETCH_HEAD HEAD -- skills; then
               old=$(version FETCH_HEAD)

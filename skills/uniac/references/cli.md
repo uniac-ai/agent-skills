@@ -3,7 +3,8 @@
 What the commands print, and what follows from it. Every message and row stands in
 [Output and errors](https://docs.uniac.ai/cli/output.md).
 
-Contents: [before a deploy](#before-a-deploy), [the deploy](#the-deploy),
+Contents: [before a deploy](#before-a-deploy), [passwords and keys](#passwords-and-keys),
+[the deploy](#the-deploy),
 [`uniac status`](#uniac-status), [logs](#logs),
 [copying data out](#copying-data-out), [deleting](#deleting),
 [API tokens](#api-tokens), [deploys from CI](#deploys-from-ci).
@@ -23,13 +24,68 @@ A deploy to project shop changes:
 - **`new version`** replaces the service's containers. **`change in place`** keeps them.
 - **`loses` and `removed`** are what the user has now and won't have afterwards. If they
   didn't ask for that, add it to the file, or ask them.
+- **`because db.POSTGRES_PASSWORD changes`** stands at a service that refers to that value,
+  and so gets a new version with it, also one that the file doesn't have.
 - **`access` or `public_ports`** can mean that a private address opens. So see in
   `uniac route list` which ones are private now, and that the file says so too.
 - **`Not compared with the running project`** means that nothing of this was checked, and
   names the reason. Repair that before you deploy. For a folder without a link the exit code
   is 0 all the same.
-- **`--json`** gives the same as `changes`, `losses` and `destructive_deletes`, which are
-  `null` when nothing was compared. It lists a removed field without saying `removed`.
+- **`A deploy needs a value for each of these`** means that it will stop until you
+  [give them](#passwords-and-keys).
+- **`--json`** gives the same as `changes`, `losses`, `destructive_deletes` and
+  `missing_values`, which are `null` when nothing was compared. It lists a removed field
+  without saying `removed`.
+
+## Passwords and keys
+
+A variable that the file has as `NAME: {write_only: true}` keeps the value that its service
+has, so each deploy after the first needs nothing more. When there is no value yet,
+`uniac deploy` names the variable and ends with exit code 2, before it builds.
+
+**A service that is new** gets its value in a deployment that isn't started yet:
+
+```sh
+uniac deploy --no-start                                     # builds all; nothing that runs changes
+openssl rand -hex 24 | uniac env set db POSTGRES_PASSWORD   # for each value that is missing
+uniac deployment start                                      # brings it live
+```
+
+**A service that runs** gets it at once, without a build, in a new version. This is also how a
+key that leaked is replaced:
+
+```sh
+<what prints the key> | uniac service env set api STRIPE_KEY --write-only
+```
+
+`--write-only` is for a variable that the service doesn't have yet: it keeps the value from
+everybody who can read the project. The command names each other service that refers to the
+variable: run `uniac service env refresh <service>` for it.
+
+The next deploy keeps the value where the file has the variable as `{write_only: true}` or
+`~`. A value in the file replaces it, and a variable that the file doesn't have goes.
+
+- **Never print a secret, or write it into a command:** both land in your transcript. Pipe it
+  from what makes it or holds it. When only the user has it, ask them to run the command in
+  their own terminal, without the pipe: it asks for the value and doesn't show it.
+- **Several at once** are lines of `NAME='value'` from standard input, without a name behind
+  the service. The single quotes keep each value as it is, one with a `'` in it too:
+  ```sh
+  printf "STRIPE_KEY='%s'\nMAIL_KEY='%s'\n" "$STRIPE_KEY" "$MAIL_KEY" | uniac env set api
+  ```
+- **`NAME: ~` is the same for a value that may be seen:** whoever can read the project sees
+  it. Give that one as `uniac env set api LOG_TARGET=<value>`, and never a secret.
+- **A database keeps its first password in its volume,** so another one in the variable locks
+  the application out. Change it in the database first, then with `uniac service env set`,
+  and then for each service that refers to it.
+- **`uniac env` and the dashboard never show a write-only value,** but what runs in the
+  container can read it. A user who wants a copy prints it in their own terminal, with
+  `uniac ssh db printenv POSTGRES_PASSWORD`; in yours it would land in your transcript. The
+  value goes with its service, while the volume stays.
+- **From a project's first write-only variable on,** `uniac deploy` and `uniac env` need CLI
+  0.3.65 or later there. When a deploy job names an older one, raise it in the same change.
+- **A variable that becomes write-only** keeps its value. Whoever could see the project could
+  read it until then, so tell the user, who may want a new one.
 
 ## The deploy
 
@@ -46,6 +102,24 @@ how far each change is:
 
 A project has one deployment at a time. A newer one, from another repository too, takes the
 place of the one under way and carries on what that had left.
+
+### Step by step
+
+`uniac deploy` takes four steps, and each is a command too:
+
+| Step | Command |
+|---|---|
+| A deployment begins, as the project runs now | `uniac deployment create` |
+| What the file describes goes into it | `uniac deployment update`, or `uniac deployment update api` for that one and its routes alone |
+| Images are built and uploaded | `uniac build api` |
+| It starts | `uniac deployment start` |
+
+- **For one service, while others in the file aren't ready:** name it at `update` and `build`.
+  Without the build, it keeps the image that it runs.
+- **Nothing that runs changes before the start.** A start that would delete something refuses,
+  and says what: ask the user before `--destructive`.
+- **One that isn't started** is kept for 7 days. `uniac deployment show` prints what it changes
+  and still needs, and `uniac deployment discard` throws it away.
 
 ## `uniac status`
 
@@ -136,16 +210,17 @@ or change payments: those are for a person in the dashboard.
   can last up to 90 minutes longer. The tokens that it created stay: `uniac token list` shows
   what created each.
 - **After a leak,** delete it and every token that it created, and tell the user: whoever had
-  it could read every variable and file. Once the 5 minutes are over, change the secrets with
-  the user, and deploy. Each service needs a new version, also one without a secret: that
-  ends what the token left running there.
+  it could read every variable and file, a write-only one inside the container. Once the 5
+  minutes are over, [change the secrets](#passwords-and-keys) with the user. Each service needs
+  a new version, which ends what the token left running there: for one without a secret,
+  change a variable in the file, and deploy.
 
 ## Deploys from CI
 
 The job needs Docker, the token, and the project's name. This is a step of a GitHub workflow:
 
 ```yaml
-- run: npx -y @uniac/cli@0.3.63 deploy --project shop --create-if-missing
+- run: npx -y @uniac/cli@0.3.65 deploy --project shop --create-if-missing
   env:
     UNIAC_ACCESS_TOKEN: ${{ secrets.UNIAC_ACCESS_TOKEN }}
 ```
@@ -153,8 +228,9 @@ The job needs Docker, the token, and the project's name. This is a step of a Git
 - **Name the CLI's version.** Without one, the job takes each new release, which can refuse the
   file as it is. When its output says that the CLI is deprecated, try the newest with
   `uniac plan`, then raise the version in the job.
-- **A file with secrets isn't in the repository.** A step before this one writes the whole
-  `uniac.yaml` from a secret of the repository.
+- **The job holds none of the application's secrets.** The services keep their
+  [write-only variables](#passwords-and-keys), so the file in the repository is enough. A new
+  project has none of the values yet: make its first deploy from here.
 - **`--create-if-missing`** creates the project in the first run. A name that is written wrong
   creates another one, so take it from `uniac project list` when the project is there.
 - **An image from a private registry,** in the file or in a Dockerfile's `FROM`, needs a
